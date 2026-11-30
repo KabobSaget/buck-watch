@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buck Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, a trading-desk reference card
+   IDEA: an engineering datasheet / bank FX board with an alarm panel
+   PICTURE: live converter result + intraday / 30-day chart of the chosen currency
+   COLOUR and TYPE: cobalt title strip, white, black, pale zones; Space Grotesk + Inter
+   LAYOUT: strip, alert banner, converter+chart, alerts panel, full rates board */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--mute:light-dark(#5a6275,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d9def0,#232a44);--cob:#1240e0;--up:light-dark(#0a7a3d,#4ade80);--dn:light-dark(#c1121f,#f87171);--warn:light-dark(#fff1f2,#3a1016)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+.strip{background:var(--cob);color:#fff;padding:18px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+.strip .tag{margin:4px 0 0;font-size:15px;opacity:.85;font-style:italic}
+.strip h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:600}
+.status{font-size:13px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#4ade80;flex:none}
+.dot.off{background:#f87171}.dot.wait{background:#fbbf24}
+@media(prefers-reduced-motion:no-preference){.dot.live{animation:pu 2s infinite}@keyframes pu{50%{opacity:.35}}}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:12px;padding:20px}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--cob);outline-offset:2px}
+button{cursor:pointer;font-weight:500}
+button.pri{background:var(--cob);color:#fff;border-color:var(--cob)}
+button.ghost{background:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.result{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:600;margin:16px 0 4px;overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:14px}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.chead h2{margin:0;font-size:20px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:36px;padding:4px 12px;font-size:14px;background:var(--bg)}
+.seg button[aria-pressed=true]{background:var(--cob);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tools input[type=search]{flex:1 1 220px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}
+th.r,td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--zone)}
+#tb tr{cursor:pointer}
+.code{font-weight:600;font-family:"Space Grotesk",sans-serif}
+.star{border:0;background:none;min-height:36px;padding:4px 8px;font-size:18px;color:var(--mute)}
+.star.on{color:#e0a800}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+.banner{display:none;background:var(--warn);border:1px solid var(--dn);border-radius:12px;padding:14px 18px;margin-bottom:20px;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner.show{display:flex}
+.banner strong{color:var(--dn)}
+.alerts{margin-top:24px}
+.agrid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px}
+.aform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px}
+.aform .full{grid-column:1/-1}
+.aform select,.aform input{width:100%}
+.aform .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.aform .actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+.aform .actions button{min-width:140px}
+.aform select:disabled{opacity:.5}
+h3{font-size:15px;margin:20px 0 0;font-weight:600}
+.list{list-style:none;margin:12px 0 0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list li .sub{font-size:13px}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.pill.hit{background:var(--dn);border-color:var(--dn);color:#fff}
+.log{max-height:280px;overflow:auto}
+@media(max-width:900px){.top,.agrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.hide-s{display:none}.aform{grid-template-columns:minmax(0,1fr)}.aform .actions button{width:100%}}
+</style>
+</head>
+<body>
+<header class="strip">
+  <div><h1>Buck Watch</h1><p class="tag">Know the moment the dollar blinks.</p></div>
+  <p class="status"><span class="dot wait" id="dot"></span><span id="stat">Connecting…</span></p>
+</header>
+
+<main class="band">
+  <div class="banner" id="banner" role="alert">
+    <div><strong>Dollar weakening:</strong> <span id="bannerText"></span></div>
+    <button class="ghost" id="bannerClose">Dismiss</button>
+  </div>
+
+  <section class="top">
+    <div class="panel">
+      <div class="row">
+        <div><label for="amt">Amount</label><input id="amt" type="number" inputmode="decimal" value="100" min="0" step="any"></div>
+        <div><label for="dir">Direction</label>
+          <select id="dir"><option value="from">USD → currency</option><option value="to">Currency → USD</option></select></div>
+      </div>
+      <label for="cur">Currency</label>
+      <select id="cur" style="width:100%"></select>
+      <div class="result num" id="res">—</div>
+      <div class="sub" id="inv"></div>
+      <div class="sub" id="today" style="margin-top:6px"></div>
+      <div class="tools" style="margin:16px 0 0">
+        <button class="pri" id="refresh">Refresh now</button>
+        <label style="display:flex;gap:6px;align-items:center;margin:0;font-size:14px;color:var(--ink)"><input type="checkbox" id="auto" checked style="min-height:auto">Update every minute</label>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="chead"><h2 id="ctitle">Chart</h2>
+        <div class="seg" role="group" aria-label="Chart range"><button id="rLive" aria-pressed="true">Today</button><button id="r30" aria-pressed="false">30 days</button></div>
+      </div>
+      <div class="sub" id="cchg" style="margin-bottom:6px"></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="Exchange rate chart"></svg></div>
+    </div>
+  </section>
+
+  <section class="alerts agrid">
+    <div class="panel">
+      <div class="chead"><h2>Dollar-weakness alerts</h2><button class="ghost" id="notifBtn" style="font-size:14px;min-height:36px">Enable desktop notifications</button></div>
+      <p class="sub" style="margin:0 0 12px">The dollar weakens when $1 buys less of another currency. Alerts check every minute while this page is open.</p>
+      <form class="aform" id="aform">
+        <div class="full"><label for="aType">Alert type</label>
+          <select id="aType">
+            <option value="pct">Drops by % today</option>
+            <option value="below">Falls below a rate</option>
+            <option value="basket">Drops vs starred basket</option>
+          </select>
+          <p class="hint" id="aHint"></p></div>
+        <div><label for="aCur">Currency</label><select id="aCur"></select></div>
+        <div><label for="aVal" id="aValLbl">Percent (%)</label><input id="aVal" type="number" step="any" min="0" value="0.5" required></div>
+        <div class="actions"><button class="pri" type="submit">Add alert</button></div>
+      </form>
+      <h3>Your alerts</h3>
+      <ul class="list" id="alist" style="margin-top:4px"></ul>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink)"><input type="checkbox" id="sound" checked style="min-height:auto">Play a sound when an alert fires</label>
+    </div>
+    <div class="panel">
+      <div class="chead"><h2>Alert history</h2><button class="ghost" id="clearLog" style="font-size:14px;min-height:36px">Clear</button></div>
+      <ul class="list log" id="log"></ul>
+    </div>
+  </section>
+
+  <section style="margin-top:28px">
+    <div class="chead"><h2>All currencies against $1</h2><span class="sub" id="count"></span></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search by code or name (e.g. EUR, yen, peso)" aria-label="Search currencies">
+      <select id="view" aria-label="Show"><option value="all">All currencies</option><option value="fav">Starred only</option></select>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th style="width:44px"></th><th>Code</th><th class="hide-s">Currency</th><th class="r">1 USD =</th><th class="r">1 unit = USD</th><th class="r">USD today</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <p class="note">Live rates: Coinbase's public exchange-rate feed (mid-market reference rates, polled every minute). Backup: open.er-api.com (daily). 30-day chart: Frankfurter / European Central Bank. "USD today" compares with the first rate this page saw after midnight; green means the dollar is stronger, red means weaker. Forex markets close on weekends, so rates barely move then. These are reference rates, not the exact rate a bank or card will charge. Alerts and the "Today" chart work only while this page is open in your browser.</p>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const names=(()=>{try{const dn=new Intl.DisplayNames(['en'],{type:'currency'});return c=>{try{return dn.of(c)}catch(e){return c}}}catch(e){return c=>c}})();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayKey=()=>new Date().toLocaleDateString('en-CA');
+
+let rates={},fiat=null,src='',
+  favs=new Set(store.get('fx_favs',['EUR','GBP','JPY','CAD','MXN','CNY','INR'])),
+  sel=store.get('fx_sel','EUR'),
+  open=store.get('fx_open',{day:'',rates:{}}),
+  ticks=store.get('fx_ticks',{day:'',pts:[]}),
+  alerts=store.get('fx_alerts',[{id:1,cur:'EUR',type:'pct',val:0.5,armed:true}]),
+  log=store.get('fx_log',[]),
+  range='live',timer=null,hist30=null,lastPrev={};
+
+const fmt=n=>{if(!isFinite(n))return '—';const a=Math.abs(n);const d=a>=1000?2:a>=1?4:a>=0.01?5:8;return n.toLocaleString('en-US',{minimumFractionDigits:Math.min(2,d),maximumFractionDigits:d})};
+const pctToday=c=>{const o=open.rates[c],r=rates[c];return o&&r?(r-o)/o*100:null};
+async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+
+async function getFiat(){
+  if(fiat)return;
+  try{const d=await getJSON('https://open.er-api.com/v6/latest/USD');if(d.result==='success'){fiat=new Set(Object.keys(d.rates));store.set('fx_fiat',[...fiat]);return d}}catch(e){}
+  const cached=store.get('fx_fiat',null);if(cached)fiat=new Set(cached);
+}
+
+async function load(){
+  const dot=$('dot');
+  try{
+    const backup=await getFiat();
+    let when;
+    try{
+      const d=await getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD');
+      const next={USD:1};
+      for(const [c,v] of Object.entries(d.data.rates)){if(c!=='USD'&&(!fiat||fiat.has(c))){const n=parseFloat(v);if(n>0)next[c]=n}}
+      if(Object.keys(next).length<20)throw new Error('thin');
+      lastPrev=rates;rates=next;src='Coinbase';when=new Date();dot.className='dot live';
+    }catch(e){
+      const d=backup&&backup.rates?backup:await getJSON('https://open.er-api.com/v6/latest/USD');
+      lastPrev=rates;rates=d.rates;src='open.er-api.com (daily backup, live feed unavailable)';when=new Date(d.time_last_update_unix*1000);dot.className='dot wait';
+    }
+    const day=dayKey();
+    if(open.day!==day){open={day,rates:{...rates}};}
+    for(const c in rates)if(!(c in open.rates))open.rates[c]=rates[c];
+    store.set('fx_open',open);
+    if(ticks.day!==day)ticks={day,pts:[]};
+    const keep=new Set([...favs,sel,...alerts.map(a=>a.cur).filter(Boolean)]);
+    const snap={};for(const c of keep)if(rates[c])snap[c]=rates[c];
+    ticks.pts.push([Date.now(),snap]);if(ticks.pts.length>1500)ticks.pts.shift();
+    store.set('fx_ticks',ticks);
+    $('stat').textContent=`${src} · updated ${when.toLocaleTimeString([], {timeStyle:'medium'})}`;
+    fillSelects();table();convert();if(range==='live')drawLive();checkAlerts();
+  }catch(e){
+    dot.className='dot off';
+    $('stat').textContent='Couldn’t reach the rate services. Check your connection; retrying each minute.';
+  }
+}
+
+function fillSelects(){
+  const codes=Object.keys(rates).filter(c=>c!=='USD').sort();
+  if(!rates[sel])sel=codes.includes('EUR')?'EUR':codes[0];
+  const opts=v=>codes.map(c=>`<option value="${esc(c)}"${c===v?' selected':''}>${esc(c)} — ${esc(names(c))}</option>`).join('');
+  const s=$('cur');if(s.options.length!==codes.length)s.innerHTML=opts(sel);else s.value=sel;
+  const a=$('aCur');if(a.options.length!==codes.length){const v=a.value||sel;a.innerHTML=opts(v);syncForm()}
+}
+
+function convert(){
+  const a=parseFloat($('amt').value)||0,r=rates[sel],dir=$('dir').value;
+  if(!r){$('res').textContent='—';return}
+  if(dir==='from'){$('res').textContent=`${fmt(a*r)} ${sel}`;$('inv').textContent=`${a.toLocaleString('en-US')} USD · 1 USD = ${fmt(r)} ${sel}`}
+  else{$('res').textContent=`$${fmt(a/r)}`;$('inv').textContent=`${a.toLocaleString('en-US')} ${sel} · 1 ${sel} = $${fmt(1/r)}`}
+  const p=pctToday(sel),t=$('today');
+  if(p==null){t.textContent='';return}
+  t.innerHTML=`Dollar today vs ${esc(sel)}: <span class="${p>=0?'up':'dn'}">${p>=0?'▲ stronger':'▼ weaker'} ${Math.abs(p).toFixed(3)}%</span>`;
+}
+
+function table(){
+  const q=$('q').value.trim().toLowerCase(),onlyFav=$('view').value==='fav';
+  let codes=Object.keys(rates).filter(c=>c!=='USD');
+  codes=codes.filter(c=>(!onlyFav||favs.has(c))&&(!q||c.toLowerCase().includes(q)||names(c).toLowerCase().includes(q)));
+  codes.sort((a,b)=>(favs.has(b)-favs.has(a))||a.localeCompare(b));
+  $('count').textContent=`${codes.length} shown`;
+  $('tb').innerHTML=codes.map(c=>{
+    const r=rates[c],p=pctToday(c);let ch='—',cls='';
+    if(p!=null){if(Math.abs(p)>=0.0005){ch=(p>0?'▲ ':'▼ ')+Math.abs(p).toFixed(3)+'%';cls=p>0?'up':'dn'}else ch='0.000%'}
+    return `<tr data-c="${esc(c)}"${c===sel?' class="sel"':''}><td><button class="star${favs.has(c)?' on':''}" data-f="${esc(c)}" aria-label="Star ${esc(c)}">★</button></td><td class="code">${esc(c)}</td><td class="hide-s">${esc(names(c))}</td><td class="r">${fmt(r)}</td><td class="r">$${fmt(1/r)}</td><td class="r ${cls}">${ch}</td></tr>`}).join('')||`<tr><td colspan="6" class="sub">No currencies match.</td></tr>`;
+}
+
+/* ---------- charts ---------- */
+function plot(pts,labelFn){
+  const s=$('chart');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  if(pts.length<2){s.innerHTML=`<text x="16" y="40" fill="currentColor" font-size="14" opacity=".7">Collecting live data — the line appears after a couple of minutes.</text>`;return}
+  const pl=W<520?8:62,pr=12,pt=14,pb=28;
+  const v=pts.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*0.12||mx*0.0005;
+  const lo=mn-pad,hi=mx+pad,t0=pts[0][0],t1=pts[pts.length-1][0]||t0+1;
+  const X=t=>pl+(t-t0)/((t1-t0)||1)*(W-pl-pr),Y=y=>pt+(hi-y)/(hi-lo)*(H-pt-pb);
+  const line=pts.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
+  let g='';
+  if(W>=520)for(let k=0;k<=3;k++){const y=lo+(hi-lo)*k/3;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="currentColor" opacity=".12"/><text x="${pl-8}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${fmt(y)}</text>`}
+  if(range==='live'&&open.rates[sel]){const oy=open.rates[sel];if(oy>=lo&&oy<=hi)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(oy)}" y2="${Y(oy)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".45"/><text x="${W-pr}" y="${Y(oy)-6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">Today's open</text>`}
+  g+=`<text x="${pl}" y="${H-8}" font-size="12" fill="currentColor" opacity=".6">${labelFn(t0)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${labelFn(t1)}</text>`;
+  const L=pts[pts.length-1];
+  s.innerHTML=g+`<path d="${line}L${X(L[0])},${H-pb}L${X(t0)},${H-pb}Z" fill="#1240e0" opacity=".12"/><path d="${line}" fill="none" stroke="#1240e0" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(L[0])}" cy="${Y(L[1])}" r="4.5" fill="#1240e0"/>`;
+}
+function drawLive(){
+  $('ctitle').textContent=`${sel} per US dollar, today`;
+  const pts=ticks.pts.filter(p=>p[1][sel]).map(p=>[p[0],p[1][sel]]);
+  const p=pctToday(sel);
+  $('cchg').innerHTML=p==null?'':`Since today's open: <span class="${p>=0?'up':'dn'}">dollar ${p>=0?'stronger':'weaker'} by ${Math.abs(p).toFixed(3)}%</span> · ${pts.length} readings`;
+  plot(pts,t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));
+}
+async function draw30(){
+  $('ctitle').textContent=`${sel} per US dollar, last 30 days`;$('cchg').textContent='';
+  const end=new Date(),start=new Date(end-31*864e5),d=x=>x.toISOString().slice(0,10);
+  try{
+    const j=await getJSON(`https://api.frankfurter.dev/v1/${d(start)}..?base=USD&symbols=${encodeURIComponent(sel)}`);
+    hist30=Object.entries(j.rates).map(([k,v])=>[new Date(k+'T12:00:00').getTime(),v[sel]]).filter(p=>p[1]!=null);
+    if(hist30.length<2)throw new Error('none');
+    if(range!=='30')return;
+    const f=hist30[0][1],l=hist30[hist30.length-1][1],pct=(l-f)/f*100;
+    $('cchg').innerHTML=`Over 30 days: <span class="${pct>=0?'up':'dn'}">dollar ${pct>=0?'stronger':'weaker'} by ${Math.abs(pct).toFixed(2)}%</span>`;
+    plot(hist30,t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'}));
+  }catch(e){
+    hist30=null;if(range==='30')$('chart').innerHTML=`<text x="16" y="40" fill="currentColor" font-size="14" opacity=".7">No 30-day history for ${esc(sel)} (covers about 30 major currencies).</text>`;
+  }
+}
+function redraw(){if(range==='live')drawLive();else if(hist30)plot(hist30,t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'}))}
+const ro=new ResizeObserver(redraw);ro.observe($('chart'));
+function setRange(r){range=r;$('rLive').setAttribute('aria-pressed',r==='live');$('r30').setAttribute('aria-pressed',r==='30');r==='live'?drawLive():draw30()}
+
+/* ---------- alerts ---------- */
+function describe(a){
+  if(a.type==='pct')return `USD weakens ${a.val}% or more vs ${a.cur} today`;
+  if(a.type==='below')return `$1 buys less than ${a.val} ${a.cur}`;
+  return `Starred basket: USD weakens ${a.val}% or more on average today`;
+}
+function measure(a){
+  if(a.type==='pct'){const p=pctToday(a.cur);return p==null?null:{hit:p<=-a.val,txt:`${Math.abs(p).toFixed(3)}% ${p<0?'weaker':'stronger'}`}}
+  if(a.type==='below'){const r=rates[a.cur];return r?{hit:r<a.val,txt:`now ${fmt(r)}`}:null}
+  const ps=[...favs].map(pctToday).filter(x=>x!=null);if(!ps.length)return null;
+  const avg=ps.reduce((s,x)=>s+x,0)/ps.length;return {hit:avg<=-a.val,txt:`avg ${Math.abs(avg).toFixed(3)}% ${avg<0?'weaker':'stronger'} across ${ps.length}`};
+}
+function checkAlerts(){
+  const fired=[];
+  for(const a of alerts){
+    const m=measure(a);a.now=m?m.txt:'waiting for data';a.hit=!!(m&&m.hit);
+    if(m&&m.hit&&a.armed){a.armed=false;fired.push(a);log.unshift({t:Date.now(),msg:`${describe(a)} — ${m.txt}`})}
+    else if(m&&!m.hit)a.armed=true;
+  }
+  log=log.slice(0,100);store.set('fx_alerts',alerts);store.set('fx_log',log);
+  renderAlerts();
+  if(fired.length)notify(fired.map(a=>`${describe(a)} (${a.now})`));
+}
+function notify(lines){
+  $('bannerText').textContent=lines.join(' · ');$('banner').classList.add('show');
+  if($('sound').checked)beep();
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification('Buck Watch: dollar weakening',{body:lines.join('\n')})}catch(e){}
+  try{document.title='⚠ Buck Watch alert';setTimeout(()=>document.title='Buck Watch',15000)}catch(e){}
+}
+function beep(){try{const C=new (window.AudioContext||window.webkitAudioContext)();[0,0.25].forEach(d=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.15,C.currentTime+d);g.gain.exponentialRampToValueAtTime(0.001,C.currentTime+d+0.2);o.connect(g).connect(C.destination);o.start(C.currentTime+d);o.stop(C.currentTime+d+0.22)})}catch(e){}}
+function renderAlerts(){
+  $('alist').innerHTML=alerts.length?alerts.map(a=>`<li><div>${esc(describe(a))}<div class="sub">${esc(a.now||'')}</div></div><span style="display:flex;gap:8px;align-items:center"><span class="pill${a.hit?' hit':''}">${a.hit?'Triggered':'Watching'}</span><button class="ghost" data-del="${a.id}" aria-label="Delete alert" style="min-height:36px;padding:4px 10px">✕</button></span></li>`).join(''):'<li class="sub">No alerts yet. Add one above.</li>';
+  $('log').innerHTML=log.length?log.map(l=>`<li><div>${esc(l.msg)}<div class="sub">${esc(new Date(l.t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</div></div></li>`).join(''):'<li class="sub">No alerts have fired yet.</li>';
+}
+function syncForm(){const t=$('aType').value;$('aCur').disabled=t==='basket';
+  const c=$('aCur').value||'EUR';
+  $('aValLbl').textContent=t==='below'?`Rate (${c} per $1)`:'Percent (%)';
+  $('aHint').textContent=t==='pct'?`Example: 0.5 alerts you if $1 buys 0.5% less ${c} than at the start of today.`:t==='below'?`Alerts you when $1 buys fewer ${c} than this number. Prefilled just under today's rate.`:'Uses every currency you starred (★) in the table below. Currency choice is not needed.';
+  if(t==='below'){const r=rates[$('aCur').value];if(r)$('aVal').value=+(r*0.995).toPrecision(5)}else if(!$('aVal').value||+$('aVal').value>20)$('aVal').value=0.5}
+$('aType').addEventListener('change',syncForm);$('aCur').addEventListener('change',syncForm);
+$('aform').addEventListener('submit',e=>{
+  e.preventDefault();const val=parseFloat($('aVal').value);if(!(val>0))return;
+  const type=$('aType').value;
+  alerts.push({id:Date.now(),cur:type==='basket'?null:$('aCur').value,type,val,armed:true});
+  checkAlerts();
+});
+$('alist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;alerts=alerts.filter(a=>String(a.id)!==b.dataset.del);store.set('fx_alerts',alerts);renderAlerts()});
+$('clearLog').addEventListener('click',()=>{log=[];store.set('fx_log',log);renderAlerts()});
+$('bannerClose').addEventListener('click',()=>$('banner').classList.remove('show'));
+function notifLabel(){const b=$('notifBtn');if(!('Notification' in window)){b.style.display='none';return}b.textContent=Notification.permission==='granted'?'Desktop notifications on':'Enable desktop notifications';b.disabled=Notification.permission==='granted'}
+$('notifBtn').addEventListener('click',async()=>{try{await Notification.requestPermission()}catch(e){}notifLabel()});
+notifLabel();
+
+/* ---------- wiring ---------- */
+function pick(c){sel=c;store.set('fx_sel',sel);$('cur').value=c;convert();table();range==='live'?drawLive():draw30()}
+$('cur').addEventListener('change',e=>pick(e.target.value));
+$('amt').addEventListener('input',convert);$('dir').addEventListener('change',convert);
+$('q').addEventListener('input',table);$('view').addEventListener('change',table);
+$('tb').addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]');
+  if(f){const c=f.dataset.f;favs.has(c)?favs.delete(c):favs.add(c);store.set('fx_favs',[...favs]);table();checkAlerts();return}
+  const r=e.target.closest('tr[data-c]');if(r)pick(r.dataset.c);
+});
+$('rLive').addEventListener('click',()=>setRange('live'));$('r30').addEventListener('click',()=>setRange('30'));
+$('refresh').addEventListener('click',load);
+function setAuto(){clearInterval(timer);if($('auto').checked)timer=setInterval(load,60*1000)}
+$('auto').addEventListener('change',setAuto);
+renderAlerts();syncForm();load();setAuto();
+}
+</script>
+</body>
+</html>
