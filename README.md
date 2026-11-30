@@ -1,2 +1,2 @@
 # buck-watch
-FOREX: Know the moment the dollar blinks.
+FOREX Live Currency Tracker: Know the moment the dollar blinks.
