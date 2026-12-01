@@ -44,7 +44,7 @@ button.ghost{background:none}
 .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}
 .chead h2{margin:0;font-size:20px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-height:36px;padding:4px 12px;font-size:14px;background:var(--bg)}
+.seg{flex-wrap:wrap}.seg button{border:0;border-radius:0;min-height:36px;padding:4px 12px;font-size:14px;background:var(--bg);border-left:1px solid var(--line)}.seg button:first-child{border-left:0}
 .seg button[aria-pressed=true]{background:var(--cob);color:#fff}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .tools input[type=search]{flex:1 1 220px}
@@ -114,7 +114,7 @@ h3{font-size:15px;margin:20px 0 0;font-weight:600}
     </div>
     <div class="panel">
       <div class="chead"><h2 id="ctitle">Chart</h2>
-        <div class="seg" role="group" aria-label="Chart range"><button id="rLive" aria-pressed="true">Today</button><button id="r30" aria-pressed="false">30 days</button></div>
+        <div class="seg" role="group" aria-label="Chart range" id="ranges"><button data-r="live" aria-pressed="true">Today</button><button data-r="1h" aria-pressed="false">1H</button><button data-r="24h" aria-pressed="false">24H</button><button data-r="1w" aria-pressed="false">1W</button><button data-r="1m" aria-pressed="false">1M</button></div>
       </div>
       <div class="sub" id="cchg" style="margin-bottom:6px"></div>
       <div class="fig"><svg id="chart" role="img" aria-label="Exchange rate chart"></svg></div>
@@ -159,7 +159,7 @@ h3{font-size:15px;margin:20px 0 0;font-weight:600}
         <tbody id="tb"></tbody>
       </table>
     </div>
-    <p class="note">Live rates: Coinbase's public exchange-rate feed (mid-market reference rates, polled every minute). Backup: open.er-api.com (daily). 30-day chart: Frankfurter / European Central Bank. "USD today" compares with the first rate this page saw after midnight; green means the dollar is stronger, red means weaker. Forex markets close on weekends, so rates barely move then. These are reference rates, not the exact rate a bank or card will charge. Alerts and the "Today" chart work only while this page is open in your browser.</p>
+    <p class="note">Live rates: Coinbase's public exchange-rate feed (mid-market reference rates, polled every minute). Backup: open.er-api.com (daily). Today, 1H and 24H charts: built from the minute-by-minute readings Buck Watch records while it's open (kept for 24 hours). 1W and 1M charts: Frankfurter / European Central Bank daily rates plus the current live rate. "USD today" compares with the first rate this page saw after midnight; green means the dollar is stronger, red means weaker. Forex markets close on weekends, so rates barely move then. These are reference rates, not the exact rate a bank or card will charge. Alerts and the "Today" chart work only while this page is open in your browser.</p>
   </section>
 </main>
 
@@ -175,10 +175,11 @@ let rates={},fiat=null,src='',
   favs=new Set(store.get('fx_favs',['EUR','GBP','JPY','CAD','MXN','CNY','INR'])),
   sel=store.get('fx_sel','EUR'),
   open=store.get('fx_open',{day:'',rates:{}}),
-  ticks=store.get('fx_ticks',{day:'',pts:[]}),
+  ticks=store.get('fx_ticks2',{pts:[]}),
   alerts=store.get('fx_alerts',[{id:1,cur:'EUR',type:'pct',val:0.5,armed:true}]),
   log=store.get('fx_log',[]),
-  range='live',timer=null,hist30=null,lastPrev={};
+  range='live',timer=null,histD=null,histKey='',lastPrev={};
+  const MAJORS=['EUR','GBP','JPY','CAD','AUD','CHF','CNY','MXN','INR','BRL','KRW','SGD','HKD','NZD','SEK','NOK','ZAR','PHP','TRY','PLN'];
 
 const fmt=n=>{if(!isFinite(n))return '—';const a=Math.abs(n);const d=a>=1000?2:a>=1?4:a>=0.01?5:8;return n.toLocaleString('en-US',{minimumFractionDigits:Math.min(2,d),maximumFractionDigits:d})};
 const pctToday=c=>{const o=open.rates[c],r=rates[c];return o&&r?(r-o)/o*100:null};
@@ -209,13 +210,13 @@ async function load(){
     if(open.day!==day){open={day,rates:{...rates}};}
     for(const c in rates)if(!(c in open.rates))open.rates[c]=rates[c];
     store.set('fx_open',open);
-    if(ticks.day!==day)ticks={day,pts:[]};
-    const keep=new Set([...favs,sel,...alerts.map(a=>a.cur).filter(Boolean)]);
-    const snap={};for(const c of keep)if(rates[c])snap[c]=rates[c];
-    ticks.pts.push([Date.now(),snap]);if(ticks.pts.length>1500)ticks.pts.shift();
-    store.set('fx_ticks',ticks);
+    const keep=new Set([...MAJORS,...favs,sel,...alerts.map(a=>a.cur).filter(Boolean)]);
+    const snap={};for(const c of keep)if(rates[c])snap[c]=+rates[c].toPrecision(7);
+    const now=Date.now(),cut=now-(24*3600e3+10*60e3);
+    ticks.pts=ticks.pts.filter(p=>p[0]>=cut);ticks.pts.push([now,snap]);
+    store.set('fx_ticks2',ticks);
     $('stat').textContent=`${src} · updated ${when.toLocaleTimeString([], {timeStyle:'medium'})}`;
-    fillSelects();table();convert();if(range==='live')drawLive();checkAlerts();
+    fillSelects();table();convert();if(INTRA[range])drawIntra();checkAlerts();
   }catch(e){
     dot.className='dot off';
     $('stat').textContent='Couldn’t reach the rate services. Check your connection; retrying each minute.';
@@ -253,46 +254,66 @@ function table(){
 }
 
 /* ---------- charts ---------- */
-function plot(pts,labelFn){
+const INTRA={live:{title:'today',since:()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()},lbl:"Since today's open"},
+  '1h':{title:'last hour',since:()=>Date.now()-3600e3,lbl:'Over the last hour'},
+  '24h':{title:'last 24 hours',since:()=>Date.now()-864e5,lbl:'Over the last 24 hours'}};
+const DAILY={'1w':{title:'last week',days:7,lbl:'Over the last week'},'1m':{title:'last month',days:30,lbl:'Over the last month'}};
+const tLbl=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const dLbl=t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'});
+const dtLbl=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function msg(t){$('chart').innerHTML=`<text x="16" y="40" fill="currentColor" font-size="14" opacity=".7">${esc(t)}</text>`}
+function plot(pts,labelFn,gapMs){
   const s=$('chart');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  if(pts.length<2){s.innerHTML=`<text x="16" y="40" fill="currentColor" font-size="14" opacity=".7">Collecting live data — the line appears after a couple of minutes.</text>`;return}
   const pl=W<520?8:62,pr=12,pt=14,pb=28;
   const v=pts.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*0.12||mx*0.0005;
   const lo=mn-pad,hi=mx+pad,t0=pts[0][0],t1=pts[pts.length-1][0]||t0+1;
   const X=t=>pl+(t-t0)/((t1-t0)||1)*(W-pl-pr),Y=y=>pt+(hi-y)/(hi-lo)*(H-pt-pb);
-  const line=pts.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
+  const segs=[[]];pts.forEach((p,i)=>{if(i&&gapMs&&p[0]-pts[i-1][0]>gapMs)segs.push([]);segs[segs.length-1].push(p)});
+  const line=segs.map(sg=>sg.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('')).join('');
+  const area=segs.filter(sg=>sg.length>1).map(sg=>sg.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('')+`L${X(sg[sg.length-1][0])},${H-pb}L${X(sg[0][0])},${H-pb}Z`).join('');
   let g='';
   if(W>=520)for(let k=0;k<=3;k++){const y=lo+(hi-lo)*k/3;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="currentColor" opacity=".12"/><text x="${pl-8}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${fmt(y)}</text>`}
   if(range==='live'&&open.rates[sel]){const oy=open.rates[sel];if(oy>=lo&&oy<=hi)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(oy)}" y2="${Y(oy)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".45"/><text x="${W-pr}" y="${Y(oy)-6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">Today's open</text>`}
   g+=`<text x="${pl}" y="${H-8}" font-size="12" fill="currentColor" opacity=".6">${labelFn(t0)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${labelFn(t1)}</text>`;
   const L=pts[pts.length-1];
-  s.innerHTML=g+`<path d="${line}L${X(L[0])},${H-pb}L${X(t0)},${H-pb}Z" fill="#1240e0" opacity=".12"/><path d="${line}" fill="none" stroke="#1240e0" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(L[0])}" cy="${Y(L[1])}" r="4.5" fill="#1240e0"/>`;
+  s.innerHTML=g+`<path d="${area}" fill="#1240e0" opacity=".12"/><path d="${line}" fill="none" stroke="#1240e0" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(L[0])}" cy="${Y(L[1])}" r="4.5" fill="#1240e0"/>`;
 }
-function drawLive(){
-  $('ctitle').textContent=`${sel} per US dollar, today`;
-  const pts=ticks.pts.filter(p=>p[1][sel]).map(p=>[p[0],p[1][sel]]);
-  const p=pctToday(sel);
-  $('cchg').innerHTML=p==null?'':`Since today's open: <span class="${p>=0?'up':'dn'}">dollar ${p>=0?'stronger':'weaker'} by ${Math.abs(p).toFixed(3)}%</span> · ${pts.length} readings`;
-  plot(pts,t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));
+function change(lbl,pts,dp){
+  const f=pts[0][1],l=pts[pts.length-1][1],pct=(l-f)/f*100;
+  return `${lbl}: <span class="${pct>=0?'up':'dn'}">dollar ${pct>=0?'stronger':'weaker'} by ${Math.abs(pct).toFixed(dp)}%</span>`;
 }
-async function draw30(){
-  $('ctitle').textContent=`${sel} per US dollar, last 30 days`;$('cchg').textContent='';
-  const end=new Date(),start=new Date(end-31*864e5),d=x=>x.toISOString().slice(0,10);
+function drawIntra(){
+  const R=INTRA[range];$('ctitle').textContent=`${sel} per US dollar, ${R.title}`;
+  const since=R.since(),pts=ticks.pts.filter(p=>p[0]>=since&&p[1][sel]).map(p=>[p[0],p[1][sel]]);
+  if(pts.length<2){$('cchg').textContent='';msg(ticks.pts.length?`Not enough ${sel} readings in this period yet. Buck Watch records a reading every minute while it's open.`:'Collecting live data. The line appears after a couple of minutes.');return}
+  const span=pts[pts.length-1][0]-pts[0][0],want=Date.now()-since;
+  const partial=span<want*0.9?` · history covers ${Math.max(1,Math.round(span/60e3))} min (only while Buck Watch is open)`:'';
+  $('cchg').innerHTML=(range==='live'&&pctToday(sel)!=null?change(R.lbl,[[0,open.rates[sel]],[0,rates[sel]]],3):change(R.lbl,pts,3))+esc(partial);
+  plot(pts,range==='24h'?dtLbl:tLbl,5*60e3);
+}
+async function drawDaily(){
+  const R=DAILY[range],key=sel+range;$('ctitle').textContent=`${sel} per US dollar, ${R.title}`;
+  if(histKey===key&&histD){finishDaily(R);return}
+  $('cchg').textContent='';msg('Loading history…');
+  const end=new Date(),start=new Date(end-(R.days+1)*864e5),d=x=>x.toISOString().slice(0,10);
   try{
     const j=await getJSON(`https://api.frankfurter.dev/v1/${d(start)}..?base=USD&symbols=${encodeURIComponent(sel)}`);
-    hist30=Object.entries(j.rates).map(([k,v])=>[new Date(k+'T12:00:00').getTime(),v[sel]]).filter(p=>p[1]!=null);
-    if(hist30.length<2)throw new Error('none');
-    if(range!=='30')return;
-    const f=hist30[0][1],l=hist30[hist30.length-1][1],pct=(l-f)/f*100;
-    $('cchg').innerHTML=`Over 30 days: <span class="${pct>=0?'up':'dn'}">dollar ${pct>=0?'stronger':'weaker'} by ${Math.abs(pct).toFixed(2)}%</span>`;
-    plot(hist30,t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'}));
+    const pts=Object.entries(j.rates).map(([k,v])=>[new Date(k+'T12:00:00').getTime(),v[sel]]).filter(p=>p[1]!=null);
+    if(pts.length<2)throw new Error('none');
+    histD=pts;histKey=key;
+    if(DAILY[range]&&sel+range===key)finishDaily(R);
   }catch(e){
-    hist30=null;if(range==='30')$('chart').innerHTML=`<text x="16" y="40" fill="currentColor" font-size="14" opacity=".7">No 30-day history for ${esc(sel)} (covers about 30 major currencies).</text>`;
+    histD=null;histKey='';if(DAILY[range])msg(`No ${range.toUpperCase()} history for ${sel}. The free daily source covers about 30 major currencies.`);
   }
 }
-function redraw(){if(range==='live')drawLive();else if(hist30)plot(hist30,t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'}))}
-const ro=new ResizeObserver(redraw);ro.observe($('chart'));
-function setRange(r){range=r;$('rLive').setAttribute('aria-pressed',r==='live');$('r30').setAttribute('aria-pressed',r==='30');r==='live'?drawLive():draw30()}
+function finishDaily(R){
+  const pts=histD.slice();if(rates[sel])pts.push([Date.now(),rates[sel]]);
+  $('cchg').innerHTML=change(R.lbl,pts,2)+' · daily closes + live rate now';
+  plot(pts,dLbl,0);
+}
+function drawChart(){INTRA[range]?drawIntra():drawDaily()}
+const ro=new ResizeObserver(()=>{if(INTRA[range])drawIntra();else if(histD&&histKey===sel+range)finishDaily(DAILY[range])});ro.observe($('chart'));
+function setRange(r){range=r;store.set('fx_range',r);for(const b of document.querySelectorAll('#ranges button'))b.setAttribute('aria-pressed',b.dataset.r===r);drawChart()}
 
 /* ---------- alerts ---------- */
 function describe(a){
@@ -348,7 +369,7 @@ $('notifBtn').addEventListener('click',async()=>{try{await Notification.requestP
 notifLabel();
 
 /* ---------- wiring ---------- */
-function pick(c){sel=c;store.set('fx_sel',sel);$('cur').value=c;convert();table();range==='live'?drawLive():draw30()}
+function pick(c){sel=c;store.set('fx_sel',sel);$('cur').value=c;convert();table();drawChart()}
 $('cur').addEventListener('change',e=>pick(e.target.value));
 $('amt').addEventListener('input',convert);$('dir').addEventListener('change',convert);
 $('q').addEventListener('input',table);$('view').addEventListener('change',table);
@@ -357,7 +378,8 @@ $('tb').addEventListener('click',e=>{
   if(f){const c=f.dataset.f;favs.has(c)?favs.delete(c):favs.add(c);store.set('fx_favs',[...favs]);table();checkAlerts();return}
   const r=e.target.closest('tr[data-c]');if(r)pick(r.dataset.c);
 });
-$('rLive').addEventListener('click',()=>setRange('live'));$('r30').addEventListener('click',()=>setRange('30'));
+$('ranges').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setRange(b.dataset.r)});
+{const r0=store.get('fx_range','live');if(INTRA[r0]||DAILY[r0])setRange(r0)}
 $('refresh').addEventListener('click',load);
 function setAuto(){clearInterval(timer);if($('auto').checked)timer=setInterval(load,60*1000)}
 $('auto').addEventListener('change',setAuto);
