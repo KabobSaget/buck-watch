@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-taezpZlXYlEr+KNqFiXd4NamF8dbmzAMgY0X+9dW8rs=' 'sha256-dm8SuY2/NwkkNzsSRSx7tbs7C1q0GQRW5WPWxDafeFE=' 'sha256-bdMYhp1SvhEB0GO6wC/iXISAjNAlS9tzX2s4ouDKp3M=' https://giscus.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://open.er-api.com https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://api.frankfurter.dev https://formsubmit.co https://giscus.app https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://giscus.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Contact · Buck Watch</title>
 <meta name="description" content="Contact the Buck Watch team and join the conversation about the live US dollar forex tracker.">
@@ -378,7 +380,7 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json').then(r=>r
 <script>
 {
 /* ======== SETTINGS: the only lines to fill in ======== */
-const CONTACT_EMAIL='kabobsaget@usa.com';                // address that receives contact messages (or the FormSubmit alias)
+const CONTACT_EMAIL='f97ef2145b119d25f73fb79c9b760eca';  // FormSubmit alias that forwards to the owner's inbox (keeps the real address private)
 const GISCUS={repo:'KabobSaget/buck-watch',repoId:'R_kgDOWCEu-A',category:'Announcements',categoryId:'DIC_kwDOWCEu-M4DMXo'};
 /* ===================================================== */
 const $=id=>document.getElementById(id);

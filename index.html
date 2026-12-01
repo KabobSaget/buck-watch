@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zaGrDhvy0D2aYEFDD49EQvcDZDenEOqnkUASY+tARqU=' 'sha256-F+RtqMlkTxlSO/y4na+YzmqTKFWiSG/FlygwIu12Rbg=' 'sha256-bdMYhp1SvhEB0GO6wC/iXISAjNAlS9tzX2s4ouDKp3M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://open.er-api.com https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://api.frankfurter.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Buck Watch</title>
 <meta name="description" content="Buck Watch: a free live forex tracker for the US dollar. Live rates for 150+ currencies, a converter, trend charts and dollar-weakness alerts.">
@@ -440,8 +442,8 @@ async function loadDaily(force){
     firstOK([today,yday,'latest'].flatMap(d=>[`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${d}/v1/currencies/usd.min.json`,`https://${d}.currency-api.pages.dev/v1/currencies/usd.min.json`]))
   ]);
   const r={},sc={};let asOf='';
-  if(fa.status==='fulfilled'&&fa.value.usd){for(const [k,v] of Object.entries(fa.value.usd)){const c=k.toUpperCase();if(isFiat(c)&&v>0){r[c]=v;sc[c]='currency-api (daily)'}}asOf=fa.value.date||asOf}
-  if(er.status==='fulfilled'&&er.value.result==='success'){for(const [c,v] of Object.entries(er.value.rates)){if(isFiat(c)&&v>0){r[c]=v;sc[c]='open.er-api.com (daily)'}}asOf=new Date(er.value.time_last_update_unix*1000).toISOString().slice(0,10)}
+  if(fa.status==='fulfilled'&&fa.value.usd){for(const [k,v] of Object.entries(fa.value.usd)){const c=k.toUpperCase();{const n=Number(v);if(isFiat(c)&&Number.isFinite(n)&&n>0){r[c]=n;sc[c]='currency-api (daily)'}}}asOf=fa.value.date||asOf}
+  if(er.status==='fulfilled'&&er.value.result==='success'){for(const [c,v] of Object.entries(er.value.rates)){{const n=Number(v);if(isFiat(c)&&Number.isFinite(n)&&n>0){r[c]=n;sc[c]='open.er-api.com (daily)'}}}asOf=new Date(er.value.time_last_update_unix*1000).toISOString().slice(0,10)}
   if(Object.keys(r).length){daily={at:Date.now(),rates:r,src:sc,asOf};store.set('fx_daily2',daily)}
 }
 async function load(){
@@ -452,7 +454,7 @@ async function load(){
   let liveN=0,guard=0;
   if(cb.status==='fulfilled'&&cb.value&&cb.value.data){
     for(const [c,v] of Object.entries(cb.value.data.rates)){
-      if(c==='USD'||!isFiat(c))continue;const n=parseFloat(v);if(!(n>0))continue;
+      if(c==='USD'||!isFiat(c))continue;const n=parseFloat(v);if(!Number.isFinite(n)||n<=0)continue;
       const d=daily.rates[c];
       if(d&&Math.abs(n/d-1)>0.06){guard++;continue}   // accuracy guard: skip a live quote that disagrees wildly with the daily consensus
       next[c]=n;src[c]='Coinbase (live)';liveN++;
@@ -639,7 +641,7 @@ function notify(lines){
 }
 function beep(){try{const C=new (window.AudioContext||window.webkitAudioContext)();[0,0.25].forEach(d=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.15,C.currentTime+d);g.gain.exponentialRampToValueAtTime(0.001,C.currentTime+d+0.2);o.connect(g).connect(C.destination);o.start(C.currentTime+d);o.stop(C.currentTime+d+0.22)})}catch(e){}}
 function renderAlerts(){
-  $('alist').innerHTML=alerts.length?alerts.map(a=>`<li><div>${esc(describe(a))}<div class="sub">${esc(a.now||'')}</div></div><span style="display:flex;gap:8px;align-items:center"><span class="pill${a.hit?' hit':''}">${a.hit?'Triggered':'Watching'}</span><button class="ghost" data-del="${a.id}" aria-label="Delete alert" style="min-height:36px;padding:4px 10px">✕</button></span></li>`).join(''):'<li class="sub">No alerts yet. Add one above.</li>';
+  $('alist').innerHTML=alerts.length?alerts.map(a=>`<li><div>${esc(describe(a))}<div class="sub">${esc(a.now||'')}</div></div><span style="display:flex;gap:8px;align-items:center"><span class="pill${a.hit?' hit':''}">${a.hit?'Triggered':'Watching'}</span><button class="ghost" data-del="${esc(a.id)}" aria-label="Delete alert" style="min-height:36px;padding:4px 10px">✕</button></span></li>`).join(''):'<li class="sub">No alerts yet. Add one above.</li>';
   $('log').innerHTML=log.length?log.map(l=>`<li><div>${esc(l.msg)}<div class="sub">${esc(new Date(l.t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</div></div></li>`).join(''):'<li class="sub">No alerts have fired yet.</li>';
 }
 function syncForm(){const t=$('aType').value;$('aCur').disabled=t==='basket';
