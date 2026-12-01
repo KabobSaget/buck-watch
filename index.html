@@ -267,7 +267,7 @@ const CITIES=[
 const REGIONS=[[-84,38,12,7,1],[-120,37,3,7,.5],[-97,31,5,4,.5],[-90,42,9,4,.6],[-80,44,4,3,.5],[-100,21,5,3,.6],[-46,-22,6,4,.7],[-38,-9,3,6,.4],[-61,-33,5,4,.35],[-74,6,4,4,.35],[-77,-8,2,8,.2],[3,49,11,6,1],[-2,53,2.5,3,.8],[12,44,4,4,.7],[-4,40,5,3,.55],[24,49,9,4,.6],[38,54,9,4,.5],[33,39,7,2.5,.5],[31.2,28,1,5,.9],[3,35,8,2,.4],[6,8,4,3,.55],[36,-1,4,5,.3],[28,-27,4,3,.4],[49,28,6,4,.45],[53,33,6,4,.4],[71,30,5,4,.6],[82,26,10,3.5,1.1],[78,15,5,6,.85],[89,23.5,2,2,.8],[115,32,8,8,1.1],[123,42,6,4,.6],[127.6,36.5,1.4,2,.9],[137,36,4,3,1],[121,23.7,.6,1.2,.6],[106,16,2,6,.5],[101,15,3,4,.5],[110,-7.3,6,1,.85],[122,13,3,5,.4],[102,3,2,2,.4],[148,-34,4,4,.35],[60,55,8,2,.35],[85,55,25,1.5,.18],[44,41,3,1.5,.35],[69,41,4,2,.35]];
 let rng=1;const rand=()=>{rng=(rng*16807)%2147483647;return (rng-1)/2147483646};
 const gauss=()=>{let u=0,v=0;while(!u)u=rand();while(!v)v=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-let land=null,off=null,sparks=[],MW=0,MH=0,yOff=0,shift=null,last=0,raf=0;
+let land=null,off=null,sky=null,sparks=[],MW=0,MH=0,yOff=0,shift=null,last=0,raf=0;
 function decode(topo){
   const t=topo.transform,arcs=topo.arcs.map(a=>{let x=0,y=0;return a.map(p=>{x+=p[0];y+=p[1];return [x*t.scale[0]+t.translate[0],y*t.scale[1]+t.translate[1]]})});
   const arc=i=>i<0?arcs[~i].slice().reverse():arcs[i];
@@ -305,11 +305,15 @@ function grid(c){
 }
 function build(){
   const W=innerWidth,H=innerHeight;cv.width=W;cv.height=H;
-  MH=Math.max(H*1.05,W*(LAT_N-LAT_S)/360);MW=MH*360/(LAT_N-LAT_S);yOff=(H-MH)/2;
-  if(shift===null)shift=MW*(55/360);
+  const oldMW=MW;
+  // zoomed out: the whole world fits across the screen (a wider strip on tall phone screens)
+  MW=Math.max(W,H*1.6);MH=MW*(LAT_N-LAT_S)/360;yOff=Math.round((H-MH)/2);
+  if(shift===null)shift=MW*(15/360);else if(oldMW)shift=shift/oldMW*MW;
+  sky=document.createElement('canvas');sky.width=W;sky.height=H;{const sc=sky.getContext('2d');sc.fillStyle='#03050d';sc.fillRect(0,0,W,H);
+    const n=Math.round(W*H/3500);for(let i=0;i<n;i++){const a=.15+rand()*.5;sc.fillStyle=`rgba(${rand()<.2?'255,230,200':'200,215,255'},${a})`;sc.fillRect(rand()*W,rand()*H,rand()<.08?1.6:1,rand()<.08?1.6:1)}}
   off=document.createElement('canvas');off.width=Math.ceil(MW);off.height=Math.ceil(MH);
   const c=off.getContext('2d');rng=7;
-  const g=c.createLinearGradient(0,0,0,MH);g.addColorStop(0,'#03050d');g.addColorStop(.5,'#050a1a');g.addColorStop(1,'#03050d');
+  const g=c.createLinearGradient(0,0,0,MH);g.addColorStop(0,'rgba(3,5,13,0)');g.addColorStop(.12,'rgba(5,10,26,.85)');g.addColorStop(.5,'#050a1a');g.addColorStop(.88,'rgba(5,10,26,.85)');g.addColorStop(1,'rgba(3,5,13,0)');
   c.fillStyle=g;c.fillRect(0,0,MW,MH);
   let mask=null;
   if(land){
@@ -319,7 +323,7 @@ function build(){
   }
   grid(c);
   const onLand=(x,y)=>{if(!mask)return true;x|=0;y|=0;if(x<0||y<0||x>=off.width||y>=off.height)return false;return mask[(y*off.width+x)*4+3]>0};
-  const k=MH/700;
+  const k=Math.max(.7,MH/700);
   c.globalCompositeOperation='lighter';
   // heat halos
   for(const [lo,la,w] of CITIES){const x=PX(lo),y=PY(la),r=(10+w*7)*k;
@@ -342,6 +346,7 @@ function build(){
 function draw(now){
   const W=cv.width,H=cv.height;
   const x0=-(shift%MW);
+  ctx.drawImage(sky,0,0);
   ctx.drawImage(off,x0,yOff);if(x0+MW<W)ctx.drawImage(off,x0+MW,yOff);
   ctx.globalCompositeOperation='lighter';
   const t=now/1000;
