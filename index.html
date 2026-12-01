@@ -124,7 +124,9 @@ th.r,td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #tb tr{cursor:pointer}
 #tb tr:hover td{background:rgba(255,255,255,.035)}
 tr.sel td{background:rgba(122,156,255,.12)!important}
-.code{font-weight:600;font-family:"Space Grotesk",sans-serif}
+.code{font-weight:600;font-family:"Space Grotesk",sans-serif;white-space:nowrap}
+.tag{display:inline-block;margin-left:8px;font:500 11px/1 Inter,sans-serif;padding:3px 6px;border-radius:5px;color:var(--faint);border:1px solid var(--line);vertical-align:2px}
+.tag.live{color:var(--up);border-color:rgba(74,222,128,.35)}
 .star{border:0;background:none;min-height:34px;width:34px;padding:0;font-size:18px;color:var(--faint)}
 .star.on{color:var(--amber)}
 .tablep{margin-bottom:18px}
@@ -237,7 +239,7 @@ footer.wrap{padding-top:0;padding-bottom:40px}
 
 <footer class="wrap">
   <div class="panel notes">
-    <div><h3>Where the rates come from</h3><p>Live rates come from Coinbase's public exchange-rate feed (mid-market reference rates, checked every minute), with open.er-api.com as a daily backup. 1W and 1M charts use European Central Bank daily rates plus the current live rate.</p></div>
+    <div><h3>Where the rates come from</h3><p>Three free public feeds, layered for coverage and accuracy. Coinbase's exchange-rate feed supplies live mid-market rates every minute (marked <b>Live</b>). open.er-api.com and the open-source currency-api fill in every other currency with daily rates (marked <b>Daily</b>). A live quote that differs by more than 6% from the daily rates is held back as a likely glitch. 1W and 1M charts use European Central Bank daily rates.</p></div>
     <div><h3>How "today" and the charts work</h3><p>"USD today" compares with the first rate seen after midnight: green means the dollar is stronger, red weaker. Today, 1H and 24H charts are built from readings Buck Watch records each minute while it's open. Forex markets close on weekends.</p></div>
     <div><h3>Good to know</h3><p>These are reference rates for information only, not the exact rate a bank or card will charge, and not financial advice. Alerts work only while this page is open in your browser.</p></div>
   </div>
@@ -354,44 +356,60 @@ let rates={},fiat=null,src='',
 
 const fmt=n=>{if(!isFinite(n))return '—';const a=Math.abs(n);const d=a>=1000?2:a>=1?4:a>=0.01?5:8;return n.toLocaleString('en-US',{minimumFractionDigits:Math.min(2,d),maximumFractionDigits:d})};
 const pctToday=c=>{const o=open.rates[c],r=rates[c];return o&&r?(r-o)/o*100:null};
-async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
 
-async function getFiat(){
-  if(fiat)return;
-  try{const d=await getJSON('https://open.er-api.com/v6/latest/USD');if(d.result==='success'){fiat=new Set(Object.keys(d.rates));store.set('fx_fiat',[...fiat]);return d}}catch(e){}
-  const cached=store.get('fx_fiat',null);if(cached)fiat=new Set(cached);
+
+/* ---------- rate engine: live feed layered over two daily feeds ---------- */
+const ISO=(()=>{try{return new Set(Intl.supportedValuesOf('currency'))}catch(e){return null}})();
+const OBSOLETE=new Set(['VEF','MRO','STD','ZMK','LTL','LVL','EEK','SKK','CYP','MTL','SIT','BYR','CUC','GHC','ROL','TRL','SDD','ZWD','ZWR','ZWN','HRK','SLL','MRU_OLD']);
+const METALS=new Set(['XAU','XAG','XPT','XPD','XDR','XBA','XBB','XBC','XBD','XTS','XXX','XSU','XUA','XFU','XFO','XRE']);
+const NEWER=new Set(['ZWG','SLE','VES','MRU','STN','BYN','MZN','TMT','SSP','CNH']);
+const isFiat=c=>/^[A-Z]{3}$/.test(c)&&!OBSOLETE.has(c)&&!METALS.has(c)&&(!ISO||ISO.has(c)||NEWER.has(c));
+let srcOf={},daily=store.get('fx_daily',{at:0,rates:{},src:{},asOf:''});
+async function getJSON(u,ms=9000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(u,{cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function firstOK(urls){for(const u of urls){try{return await getJSON(u)}catch(e){}}throw new Error('all failed')}
+async function loadDaily(force){
+  if(!force&&Date.now()-daily.at<60*60e3&&Object.keys(daily.rates).length>100)return;
+  const iso=d=>d.toISOString().slice(0,10),today=iso(new Date()),yday=iso(new Date(Date.now()-864e5));
+  const [er,fa]=await Promise.allSettled([
+    getJSON('https://open.er-api.com/v6/latest/USD'),
+    firstOK([today,yday,'latest'].flatMap(d=>[`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${d}/v1/currencies/usd.min.json`,`https://${d}.currency-api.pages.dev/v1/currencies/usd.min.json`]))
+  ]);
+  const r={},sc={};let asOf='';
+  if(fa.status==='fulfilled'&&fa.value.usd){for(const [k,v] of Object.entries(fa.value.usd)){const c=k.toUpperCase();if(isFiat(c)&&v>0){r[c]=v;sc[c]='currency-api (daily)'}}asOf=fa.value.date||asOf}
+  if(er.status==='fulfilled'&&er.value.result==='success'){for(const [c,v] of Object.entries(er.value.rates)){if(isFiat(c)&&v>0){r[c]=v;sc[c]='open.er-api.com (daily)'}}asOf=new Date(er.value.time_last_update_unix*1000).toISOString().slice(0,10)}
+  if(Object.keys(r).length){daily={at:Date.now(),rates:r,src:sc,asOf};store.set('fx_daily',daily)}
 }
-
 async function load(){
   const dot=$('dot');
-  try{
-    const backup=await getFiat();
-    let when;
-    try{
-      const d=await getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD');
-      const next={USD:1};
-      for(const [c,v] of Object.entries(d.data.rates)){if(c!=='USD'&&(!fiat||fiat.has(c))){const n=parseFloat(v);if(n>0)next[c]=n}}
-      if(Object.keys(next).length<20)throw new Error('thin');
-      lastPrev=rates;rates=next;src='Coinbase';when=new Date();dot.className='dot live';
-    }catch(e){
-      const d=backup&&backup.rates?backup:await getJSON('https://open.er-api.com/v6/latest/USD');
-      lastPrev=rates;rates=d.rates;src='open.er-api.com (daily backup, live feed unavailable)';when=new Date(d.time_last_update_unix*1000);dot.className='dot wait';
+  const [dl,cb]=await Promise.allSettled([loadDaily(),getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD')]);
+  const next={USD:1},src={USD:'base'};
+  for(const [c,v] of Object.entries(daily.rates)){next[c]=v;src[c]=daily.src[c]}
+  let liveN=0,guard=0;
+  if(cb.status==='fulfilled'&&cb.value&&cb.value.data){
+    for(const [c,v] of Object.entries(cb.value.data.rates)){
+      if(c==='USD'||!isFiat(c))continue;const n=parseFloat(v);if(!(n>0))continue;
+      const d=daily.rates[c];
+      if(d&&Math.abs(n/d-1)>0.06){guard++;continue}   // accuracy guard: skip a live quote that disagrees wildly with the daily consensus
+      next[c]=n;src[c]='Coinbase (live)';liveN++;
     }
-    const day=dayKey();
-    if(open.day!==day){open={day,rates:{...rates}};}
-    for(const c in rates)if(!(c in open.rates))open.rates[c]=rates[c];
-    store.set('fx_open',open);
-    const keep=new Set([...MAJORS,...favs,sel,...alerts.map(a=>a.cur).filter(Boolean)]);
-    const snap={};for(const c of keep)if(rates[c])snap[c]=+rates[c].toPrecision(7);
-    const now=Date.now(),cut=now-(24*3600e3+10*60e3);
-    ticks.pts=ticks.pts.filter(p=>p[0]>=cut);ticks.pts.push([now,snap]);
-    store.set('fx_ticks2',ticks);
-    $('stat').textContent=`${src==='Coinbase'?'Live':'Daily backup rates'} · updated ${when.toLocaleTimeString([], {timeStyle:'medium'})}`;$('stat').title=`Source: ${src}`;
-    fillSelects();table();convert();if(INTRA[range])drawIntra();checkAlerts();
-  }catch(e){
-    dot.className='dot off';
-    $('stat').textContent='Offline · retrying each minute';
   }
+  if(Object.keys(next).length<2){dot.className='dot off';$('stat').textContent='Offline · retrying each minute';return}
+  lastPrev=rates;rates=next;srcOf=src;
+  dot.className=liveN?'dot live':'dot wait';
+  const day=dayKey();
+  if(open.day!==day){open={day,rates:{...rates}};}
+  for(const c in rates)if(!(c in open.rates))open.rates[c]=rates[c];
+  store.set('fx_open',open);
+  const keep=new Set([...MAJORS,...favs,sel,...alerts.map(a=>a.cur).filter(Boolean)]);
+  const snap={};for(const c of keep)if(rates[c])snap[c]=+rates[c].toPrecision(7);
+  const now=Date.now(),cut=now-(24*3600e3+10*60e3);
+  ticks.pts=ticks.pts.filter(p=>p[0]>=cut);ticks.pts.push([now,snap]);
+  store.set('fx_ticks2',ticks);
+  const total=Object.keys(rates).length-1;
+  $('stat').textContent=`${liveN?'Live':'Daily rates'} · ${total} currencies · updated ${new Date().toLocaleTimeString([], {timeStyle:'medium'})}`;
+  $('stat').title=`${liveN} live from Coinbase, ${total-liveN} daily (open.er-api.com / currency-api${daily.asOf?', as of '+daily.asOf:''})${guard?`; ${guard} live quote(s) held back by the accuracy check`:''}`;
+  fillSelects();table();convert();if(INTRA[range])drawIntra();checkAlerts();
 }
 
 function fillSelects(){
@@ -417,11 +435,11 @@ function table(){
   let codes=Object.keys(rates).filter(c=>c!=='USD');
   codes=codes.filter(c=>(!onlyFav||favs.has(c))&&(!q||c.toLowerCase().includes(q)||names(c).toLowerCase().includes(q)));
   codes.sort((a,b)=>(favs.has(b)-favs.has(a))||a.localeCompare(b));
-  $('count').textContent=`${codes.length} shown`;
+  {const all=Object.keys(rates).length-1,lv=Object.values(srcOf).filter(x=>x&&x.includes('live')).length;$('count').textContent=`${codes.length} shown · ${lv} live, ${all-lv} daily`}
   $('tb').innerHTML=codes.map(c=>{
     const r=rates[c],p=pctToday(c);let ch='—',cls='';
     if(p!=null){if(Math.abs(p)>=0.0005){ch=(p>0?'▲ ':'▼ ')+Math.abs(p).toFixed(3)+'%';cls=p>0?'up':'dn'}else ch='0.000%'}
-    return `<tr data-c="${esc(c)}"${c===sel?' class="sel"':''}><td><button class="star${favs.has(c)?' on':''}" data-f="${esc(c)}" aria-label="Star ${esc(c)}">★</button></td><td class="code">${esc(c)}</td><td class="hide-s">${esc(names(c))}</td><td class="r">${fmt(r)}</td><td class="r">$${fmt(1/r)}</td><td class="r ${cls}">${ch}</td></tr>`}).join('')||`<tr><td colspan="6" class="sub">No currencies match.</td></tr>`;
+    return `<tr data-c="${esc(c)}"${c===sel?' class="sel"':''}><td><button class="star${favs.has(c)?' on':''}" data-f="${esc(c)}" aria-label="Star ${esc(c)}">★</button></td><td class="code">${esc(c)}<span class="tag${(srcOf[c]||'').includes('live')?' live':''}" title="${esc(srcOf[c]||'')}">${(srcOf[c]||'').includes('live')?'Live':'Daily'}</span></td><td class="hide-s">${esc(names(c))}</td><td class="r">${fmt(r)}</td><td class="r">$${fmt(1/r)}</td><td class="r ${cls}">${ch}</td></tr>`}).join('')||`<tr><td colspan="6" class="sub">No currencies match.</td></tr>`;
 }
 
 /* ---------- charts ---------- */
