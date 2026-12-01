@@ -34,6 +34,13 @@ header.wrap{padding-top:28px;padding-bottom:8px}
 .brand svg{width:52px;height:52px;flex:none}
 .brand h1{margin:0;font-size:clamp(26px,3.4vw,36px);line-height:1.05;font-weight:600;letter-spacing:-.01em}
 .brand p{margin:3px 0 0;color:var(--amber);font-size:15px}
+.nav{display:flex;gap:6px;margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;backdrop-filter:blur(8px)}
+.nav a{color:var(--mute);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:9px;min-height:36px;display:inline-flex;align-items:center}
+.nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.nav a[aria-current=page]{background:var(--btn);color:#fff}
+.nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.brand a{color:inherit;text-decoration:none}
+@media(max-width:600px){.nav{margin-left:0;order:3;width:100%}.nav a{flex:1;justify-content:center}}
 .status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 14px;backdrop-filter:blur(8px);white-space:nowrap}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--up);flex:none}
 .dot.off{background:var(--dn)}.dot.wait{background:var(--amber)}
@@ -151,6 +158,7 @@ footer.wrap{padding-top:0;padding-bottom:40px}
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="2" width="10" height="6" rx="2" fill="#fff"/><rect x="30" y="6" width="4" height="6" fill="#fff"/><rect x="47" y="10" width="7" height="5" rx="1.6" fill="#fff" transform="rotate(45 50.5 12.5)"/><circle cx="32" cy="36" r="25" fill="#fff"/><circle cx="32" cy="36" r="20.5" fill="none" stroke="#1240e0" stroke-opacity=".3" stroke-width="1.4"/><g stroke="#1240e0" stroke-width="2" stroke-linecap="round" opacity=".85"><line x1="32" y1="15.5" x2="32" y2="18.5"/><line x1="52.5" y1="36" x2="49.5" y2="36"/><line x1="32" y1="56.5" x2="32" y2="53.5"/><line x1="11.5" y1="36" x2="14.5" y2="36"/></g><text x="32" y="47" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="31" fill="#1240e0">$</text></svg>
       <div><h1>Buck Watch</h1><p>Know the moment the dollar blinks.</p></div>
     </div>
+    <nav class="nav" aria-label="Site"><a href="./" aria-current="page">Live tracker</a><a href="contact.html">Contact</a></nav>
     <p class="status" role="status"><span class="dot wait" id="dot"></span><span id="stat">Connecting…</span></p>
   </div>
   <div class="banner" id="banner" role="alert">
@@ -368,7 +376,9 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json').then(r=>r
 {
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const names=(()=>{try{const dn=new Intl.DisplayNames(['en'],{type:'currency'});return c=>{try{return dn.of(c)}catch(e){return c}}}catch(e){return c=>c}})();
+const NEWNAMES={XCG:'Caribbean Guilder',ZWG:'Zimbabwe Gold',SLE:'Sierra Leonean Leone',VES:'Venezuelan Bolívar',MRU:'Mauritanian Ouguiya',STN:'São Tomé and Príncipe Dobra'};
+const names=(()=>{let dn=null;try{dn=new Intl.DisplayNames(['en'],{type:'currency'})}catch(e){}
+  return c=>{let n=c;try{if(dn)n=dn.of(c)}catch(e){}return (n===c&&NEWNAMES[c])?NEWNAMES[c]:n}})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayKey=()=>new Date().toLocaleDateString('en-CA');
 
@@ -387,17 +397,18 @@ const pctToday=c=>{const o=open.rates[c],r=rates[c];return o&&r?(r-o)/o*100:null
 
 
 /* ---------- rate engine: live feed layered over two daily feeds ---------- */
-const ISO=(()=>{try{return new Set(Intl.supportedValuesOf('currency'))}catch(e){return null}})();
-const OBSOLETE=new Set(['VEF','MRO','STD','ZMK','LTL','LVL','EEK','SKK','CYP','MTL','SIT','BYR','CUC','GHC','ROL','TRL','SDD','ZWD','ZWR','ZWN','HRK','SLL','MRU_OLD']);
-const METALS=new Set(['XAU','XAG','XPT','XPD','XDR','XBA','XBB','XBC','XBD','XTS','XXX','XSU','XUA','XFU','XFO','XRE']);
-const NEWER=new Set(['ZWG','SLE','VES','MRU','STN','BYN','MZN','TMT','SSP','CNH']);
-const isFiat=c=>/^[A-Z]{3}$/.test(c)&&!OBSOLETE.has(c)&&!METALS.has(c)&&(!ISO||ISO.has(c)||NEWER.has(c));
-let srcOf={},daily=store.get('fx_daily',{at:0,rates:{},src:{},asOf:''});
+/* Currencies in circulation today (ISO 4217 'current' list, checked Nov 2026).
+   Left out on purpose: replaced currencies such as DEM, FRF and the other pre-euro currencies, BGN (Bulgaria adopted the euro 1 Jan 2026),
+   HRK, ANG (now XCG), SLL (now SLE), ZWL (now ZWG), CUC, VEF; SVC (El Salvador uses the US dollar); fund codes, gold/silver and crypto. */
+const ACTIVE=new Set('AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX UYU UZS VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG'.split(' '));
+const isFiat=c=>ACTIVE.has(c);
+try{['fx_daily','fx_ticks','fx_fiat','fx_prev','fx_last'].forEach(k=>localStorage.removeItem(k))}catch(e){}  // tidy up data saved by older versions
+let srcOf={},daily=store.get('fx_daily2',{at:0,rates:{},src:{},asOf:''});
 async function getJSON(u,ms=9000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
   try{const r=await fetch(u,{cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 async function firstOK(urls){for(const u of urls){try{return await getJSON(u)}catch(e){}}throw new Error('all failed')}
 async function loadDaily(force){
-  if(!force&&Date.now()-daily.at<60*60e3&&Object.keys(daily.rates).length>100)return;
+  if(!force&&Date.now()-daily.at<60*60e3&&Object.keys(daily.rates).filter(isFiat).length>100)return;
   const iso=d=>d.toISOString().slice(0,10),today=iso(new Date()),yday=iso(new Date(Date.now()-864e5));
   const [er,fa]=await Promise.allSettled([
     getJSON('https://open.er-api.com/v6/latest/USD'),
@@ -406,13 +417,13 @@ async function loadDaily(force){
   const r={},sc={};let asOf='';
   if(fa.status==='fulfilled'&&fa.value.usd){for(const [k,v] of Object.entries(fa.value.usd)){const c=k.toUpperCase();if(isFiat(c)&&v>0){r[c]=v;sc[c]='currency-api (daily)'}}asOf=fa.value.date||asOf}
   if(er.status==='fulfilled'&&er.value.result==='success'){for(const [c,v] of Object.entries(er.value.rates)){if(isFiat(c)&&v>0){r[c]=v;sc[c]='open.er-api.com (daily)'}}asOf=new Date(er.value.time_last_update_unix*1000).toISOString().slice(0,10)}
-  if(Object.keys(r).length){daily={at:Date.now(),rates:r,src:sc,asOf};store.set('fx_daily',daily)}
+  if(Object.keys(r).length){daily={at:Date.now(),rates:r,src:sc,asOf};store.set('fx_daily2',daily)}
 }
 async function load(){
   const dot=$('dot');
   const [dl,cb]=await Promise.allSettled([loadDaily(),getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD')]);
   const next={USD:1},src={USD:'base'};
-  for(const [c,v] of Object.entries(daily.rates)){next[c]=v;src[c]=daily.src[c]}
+  for(const [c,v] of Object.entries(daily.rates)){if(isFiat(c)){next[c]=v;src[c]=daily.src[c]}}
   let liveN=0,guard=0;
   if(cb.status==='fulfilled'&&cb.value&&cb.value.data){
     for(const [c,v] of Object.entries(cb.value.data.rates)){
