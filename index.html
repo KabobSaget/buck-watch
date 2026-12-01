@@ -40,7 +40,11 @@ button.ghost{background:none}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
 .result{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:600;margin:16px 0 4px;overflow-wrap:anywhere}
 .sub{color:var(--mute);font-size:14px}
-.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+.fig>svg:focus{outline:none}.fig>svg:focus-visible{outline:3px solid var(--cob);outline-offset:4px;border-radius:6px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.14);white-space:nowrap;display:none;z-index:2}
+.tip b{font-family:"Space Grotesk",sans-serif;font-size:16px;font-weight:600;display:block}
+.chint{font-size:13px;color:var(--mute);margin-top:6px}
 .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}
 .chead h2{margin:0;font-size:20px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -117,7 +121,8 @@ h3{font-size:15px;margin:20px 0 0;font-weight:600}
         <div class="seg" role="group" aria-label="Chart range" id="ranges"><button data-r="live" aria-pressed="true">Today</button><button data-r="1h" aria-pressed="false">1H</button><button data-r="24h" aria-pressed="false">24H</button><button data-r="1w" aria-pressed="false">1W</button><button data-r="1m" aria-pressed="false">1M</button></div>
       </div>
       <div class="sub" id="cchg" style="margin-bottom:6px"></div>
-      <div class="fig"><svg id="chart" role="img" aria-label="Exchange rate chart"></svg></div>
+      <div class="fig" id="fig"><svg id="chart" role="img" tabindex="0" aria-label="Exchange rate chart. Hover, tap, or use the arrow keys to read a point."></svg><div class="tip" id="tip"></div></div>
+      <div class="chint">Hover over the line, or tap it on a phone, to see the rate at any point. With the chart selected, the ← → keys step through points.</div>
     </div>
   </section>
 
@@ -259,24 +264,64 @@ const INTRA={live:{title:'today',since:()=>{const d=new Date();d.setHours(0,0,0,
   '24h':{title:'last 24 hours',since:()=>Date.now()-864e5,lbl:'Over the last 24 hours'}};
 const DAILY={'1w':{title:'last week',days:7,lbl:'Over the last week'},'1m':{title:'last month',days:30,lbl:'Over the last month'}};
 const tLbl=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const hLbl=t=>new Date(t).toLocaleTimeString([], {hour:'numeric'});
 const dLbl=t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'});
 const dtLbl=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 function msg(t){$('chart').innerHTML=`<text x="16" y="40" fill="currentColor" font-size="14" opacity=".7">${esc(t)}</text>`}
-function plot(pts,labelFn,gapMs){
+let cur=null;
+function niceTicks(t0,t1,n){const out=[];for(let i=0;i<n;i++)out.push(t0+(t1-t0)*i/(n-1));return out}
+function plot(pts,o){
   const s=$('chart');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const pl=W<520?8:62,pr=12,pt=14,pb=28;
+  const narrow=W<520,pl=narrow?64:74,pr=14,pt=28,pb=50;
   const v=pts.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*0.12||mx*0.0005;
   const lo=mn-pad,hi=mx+pad,t0=pts[0][0],t1=pts[pts.length-1][0]||t0+1;
   const X=t=>pl+(t-t0)/((t1-t0)||1)*(W-pl-pr),Y=y=>pt+(hi-y)/(hi-lo)*(H-pt-pb);
-  const segs=[[]];pts.forEach((p,i)=>{if(i&&gapMs&&p[0]-pts[i-1][0]>gapMs)segs.push([]);segs[segs.length-1].push(p)});
-  const line=segs.map(sg=>sg.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('')).join('');
-  const area=segs.filter(sg=>sg.length>1).map(sg=>sg.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('')+`L${X(sg[sg.length-1][0])},${H-pb}L${X(sg[0][0])},${H-pb}Z`).join('');
+  const segs=[[]];pts.forEach((p,i)=>{if(i&&o.gap&&p[0]-pts[i-1][0]>o.gap)segs.push([]);segs[segs.length-1].push(p)});
+  const pathOf=sg=>sg.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
+  const line=segs.map(pathOf).join('');
+  const area=segs.filter(sg=>sg.length>1).map(sg=>pathOf(sg)+`L${X(sg[sg.length-1][0])},${H-pb}L${X(sg[0][0])},${H-pb}Z`).join('');
+  const txt=(x,y,t,a,extra='')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" fill="currentColor" ${extra}>${esc(t)}</text>`;
   let g='';
-  if(W>=520)for(let k=0;k<=3;k++){const y=lo+(hi-lo)*k/3;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="currentColor" opacity=".12"/><text x="${pl-8}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${fmt(y)}</text>`}
-  if(range==='live'&&open.rates[sel]){const oy=open.rates[sel];if(oy>=lo&&oy<=hi)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(oy)}" y2="${Y(oy)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".45"/><text x="${W-pr}" y="${Y(oy)-6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">Today's open</text>`}
-  g+=`<text x="${pl}" y="${H-8}" font-size="12" fill="currentColor" opacity=".6">${labelFn(t0)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${labelFn(t1)}</text>`;
+  const yN=narrow?3:4;
+  for(let k=0;k<yN;k++){const y=lo+(hi-lo)*k/(yN-1);g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="currentColor" opacity=".12"/>`+txt(pl-8,Y(y)+4,fmt(y),'end','opacity=".65"')}
+  g+=txt(pl-8,14,`${sel} per US$1`,'start','font-weight="600" opacity=".8"').replace('x="'+(pl-8)+'"','x="2"');
+  const xN=narrow?3:(W<800?4:6);
+  for(const t of niceTicks(t0,t1,xN)){const x=X(t);const a=t===t0?'start':t===t1?'end':'middle';g+=`<line x1="${x}" x2="${x}" y1="${H-pb}" y2="${H-pb+5}" stroke="currentColor" opacity=".4"/>`+txt(x,H-pb+19,o.tick(t),a,'opacity=".65"')}
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="currentColor" opacity=".35"/>`;
+  g+=txt(pl+(W-pl-pr)/2,H-6,o.xTitle,'middle','font-weight="600" opacity=".8"');
+  if(range==='live'&&open.rates[sel]){const oy=open.rates[sel];if(oy>=lo&&oy<=hi)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(oy)}" y2="${Y(oy)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".45"/>`+txt(W-pr,Y(oy)-6,"Today's open",'end','opacity=".7"')}
   const L=pts[pts.length-1];
-  s.innerHTML=g+`<path d="${area}" fill="#1240e0" opacity=".12"/><path d="${line}" fill="none" stroke="#1240e0" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(L[0])}" cy="${Y(L[1])}" r="4.5" fill="#1240e0"/>`;
+  s.innerHTML=g+`<path d="${area}" fill="#1240e0" opacity=".12"/><path d="${line}" fill="none" stroke="#1240e0" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(L[0])}" cy="${Y(L[1])}" r="4.5" fill="#1240e0"/><g id="hov"></g>`;
+  cur={pts,X,Y,W,H,pl,pr,pt,pb,o,i:null};hideTip();
+}
+function hideTip(){$('tip').style.display='none';const h=document.getElementById('hov');if(h)h.innerHTML='';if(cur)cur.i=null}
+function showPoint(i){
+  if(!cur)return;const {pts,X,Y,H,pt,pb,W,o}=cur;i=Math.max(0,Math.min(pts.length-1,i));cur.i=i;
+  const [t,r]=pts[i],x=X(t),y=Y(r);
+  $('hov').innerHTML=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="currentColor" opacity=".35"/><circle cx="${x}" cy="${y}" r="6" fill="#1240e0" style="stroke:var(--bg)" stroke-width="2.5"/>`;
+  const tip=$('tip');
+  tip.innerHTML=`${esc(o.tip(t,i===pts.length-1))}<b>1 USD = ${esc(fmt(r))} ${esc(sel)}</b>1 ${esc(sel)} = $${esc(fmt(1/r))}`;
+  tip.style.display='block';
+  const tw=tip.offsetWidth,th=tip.offsetHeight;
+  let left=x+12;if(left+tw>W)left=x-12-tw;if(left<0)left=0;
+  let top=y-th-12;if(top<0)top=y+12;
+  tip.style.left=left+'px';tip.style.top=top+'px';
+}
+function nearest(clientX){
+  const rect=$('chart').getBoundingClientRect(),x=clientX-rect.left,{pts,X}=cur;
+  let lo=0,hi=pts.length-1;while(hi-lo>1){const m=(lo+hi)>>1;X(pts[m][0])<x?lo=m:hi=m}
+  return Math.abs(X(pts[lo][0])-x)<=Math.abs(X(pts[hi][0])-x)?lo:hi;
+}
+{
+  const svg=$('chart');
+  svg.addEventListener('pointermove',e=>{if(cur&&e.pointerType==='mouse')showPoint(nearest(e.clientX))});
+  svg.addEventListener('pointerdown',e=>{if(cur)showPoint(nearest(e.clientX))});
+  svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip()});
+  svg.addEventListener('keydown',e=>{if(!cur)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const step=e.key==='ArrowLeft'?-1:1;showPoint(cur.i==null?cur.pts.length-1:cur.i+step)}
+    else if(e.key==='Escape')hideTip()});
+  svg.addEventListener('blur',hideTip);
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#fig'))hideTip()});
 }
 function change(lbl,pts,dp){
   const f=pts[0][1],l=pts[pts.length-1][1],pct=(l-f)/f*100;
@@ -289,7 +334,7 @@ function drawIntra(){
   const span=pts[pts.length-1][0]-pts[0][0],want=Date.now()-since;
   const partial=span<want*0.9?` · history covers ${Math.max(1,Math.round(span/60e3))} min (only while Buck Watch is open)`:'';
   $('cchg').innerHTML=(range==='live'&&pctToday(sel)!=null?change(R.lbl,[[0,open.rates[sel]],[0,rates[sel]]],3):change(R.lbl,pts,3))+esc(partial);
-  plot(pts,range==='24h'?dtLbl:tLbl,5*60e3);
+  plot(pts,{tick:(pts[pts.length-1][0]-pts[0][0]>3*3600e3)?hLbl:tLbl,tip:(t,last)=>last?`Latest · ${dtLbl(t)}`:dtLbl(t),xTitle:range==='24h'?'Time, last 24 hours (your local time)':'Time (your local time)',gap:5*60e3});
 }
 async function drawDaily(){
   const R=DAILY[range],key=sel+range;$('ctitle').textContent=`${sel} per US dollar, ${R.title}`;
@@ -309,7 +354,7 @@ async function drawDaily(){
 function finishDaily(R){
   const pts=histD.slice();if(rates[sel])pts.push([Date.now(),rates[sel]]);
   $('cchg').innerHTML=change(R.lbl,pts,2)+' · daily closes + live rate now';
-  plot(pts,dLbl,0);
+  plot(pts,{tick:dLbl,tip:(t,last)=>last?`Now · ${dtLbl(t)}`:new Date(t).toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',year:'numeric'})+' (daily rate)',xTitle:'Date',gap:0});
 }
 function drawChart(){INTRA[range]?drawIntra():drawDaily()}
 const ro=new ResizeObserver(()=>{if(INTRA[range])drawIntra();else if(histD&&histKey===sel+range)finishDaily(DAILY[range])});ro.observe($('chart'));
