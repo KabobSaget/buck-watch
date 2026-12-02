@@ -2,7 +2,7 @@
    Pages load fresh from the network when online (so GitHub updates show up right away)
    and fall back to the last saved copy when offline. Live rate requests are never cached here;
    the app keeps its own last-known daily rates in the browser. */
-const VERSION = 'bw-v1';
+const VERSION = 'bw-v2';
 const SHELL = ['./', 'index.html', 'contact.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

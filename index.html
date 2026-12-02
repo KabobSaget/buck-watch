@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zaGrDhvy0D2aYEFDD49EQvcDZDenEOqnkUASY+tARqU=' 'sha256-F+RtqMlkTxlSO/y4na+YzmqTKFWiSG/FlygwIu12Rbg=' 'sha256-bdMYhp1SvhEB0GO6wC/iXISAjNAlS9tzX2s4ouDKp3M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://open.er-api.com https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://api.frankfurter.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zaGrDhvy0D2aYEFDD49EQvcDZDenEOqnkUASY+tARqU=' 'sha256-bYr67zxhXrmSxzP/Ng+0LtYSoQL61F49VmYl3sbJXRw=' 'sha256-bdMYhp1SvhEB0GO6wC/iXISAjNAlS9tzX2s4ouDKp3M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://raw.githubusercontent.com https://open.er-api.com https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://api.frankfurter.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Buck Watch</title>
@@ -201,9 +201,9 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   </section>
 
   <section class="services" aria-label="What Buck Watch does">
-    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg><h3>Live exchange rates</h3><p>150+ currencies in use today against $1, refreshed every minute from mid-market reference rates.</p></div>
+    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg><h3>Live exchange rates</h3><p>150+ currencies in use today against $1. Rates for most currencies refresh every minute.</p></div>
     <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><h3>Instant converter</h3><p>Convert any amount to or from US dollars at the latest rate.</p></div>
-    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg><h3>Trend charts</h3><p>Today, 1-hour, 24-hour, 1-week and 1-month views, with the rate at any point.</p></div>
+    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg><h3>Trend charts</h3><p>Today, 1-hour, 24-hour, 1-week and 1-month views, with the rate at any point, even for the time the app was closed.</p></div>
     <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/></svg><h3>Weakness alerts</h3><p>Set a percentage or rate trigger and get a banner, sound and desktop notification.</p></div>
   </section>
 
@@ -238,7 +238,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   <section class="grid alerts" aria-label="Alerts">
     <div class="panel">
       <div class="phead"><h2>Dollar-weakness alerts</h2><button class="sm" id="notifBtn">Enable desktop notifications</button></div>
-      <p class="lead">The dollar weakens when $1 buys less of another currency. Alerts check every minute while this page is open.</p>
+      <p class="lead">The dollar weakens when $1 buys less of another currency. Alerts check every minute while Buck Watch is open, and when you come back it lists any alerts that triggered while it was closed.</p>
       <form class="aform" id="aform">
         <div class="full field"><label for="aType">Alert type</label>
           <select id="aType"><option value="pct">Drops by % today</option><option value="below">Falls below a rate</option><option value="basket">Drops vs starred basket</option></select>
@@ -274,11 +274,11 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 
 <footer class="wrap">
   <div class="panel notes">
-    <div><h3>Where the rates come from</h3><p>Three free public feeds, layered for coverage and accuracy. Coinbase's exchange-rate feed supplies live mid-market rates every minute (marked <b>Live</b>). open.er-api.com and the open-source currency-api fill in every other currency with daily rates (marked <b>Daily</b>). A live quote that differs by more than 6% from the daily rates is held back as a likely glitch. 1W and 1M charts use European Central Bank daily rates.</p></div>
-    <div><h3>How "today" and the charts work</h3><p>"USD today" compares with the first rate seen after midnight: green means the dollar is stronger, red weaker. Today, 1H and 24H charts are built from readings Buck Watch records each minute while it's open. Forex markets close on weekends.</p></div>
-    <div><h3>Good to know</h3><p>These are reference rates for information only, not the exact rate a bank or card will charge, and not financial advice. Alerts work only while this page is open in your browser.</p></div>
+    <div><h3>Where the rates come from</h3><p>Three free public feeds, layered for coverage and accuracy. Coinbase's exchange-rate feed supplies live mid-market rates every minute (marked <b>Live</b>). ExchangeRate-API and the open-source currency-api fill in any other currency with daily rates (marked <b>Daily</b>). A live quote that differs by more than 6% from the daily rates is held back as a likely glitch. The week and month charts use European Central Bank daily rates where available.</p></div>
+    <div><h3>How "today" and the charts work</h3><p>"USD today" compares each rate with its level at midnight, your time: green means the dollar is stronger, red means weaker. Buck Watch takes a reading every minute while it's open, and a recorder saves one every 5 minutes around the clock, so the charts have no gaps after you close the app. Forex markets close on weekends, so lines go flat then.</p></div>
+    <div><h3>Good to know</h3><p>These are reference rates for information only, not the exact rate a bank or card will charge, and not financial advice. Banners, sounds and desktop notifications appear only while Buck Watch is open; alerts that trigger while it's closed are listed in Alert history when you return.</p></div>
   </div>
-  <p class="copy">Buck Watch · Night-side world map drawn from Natural Earth land data and approximate city locations.</p>
+  <p class="copy">Buck Watch · <a href="https://www.exchangerate-api.com" style="color:inherit">Rates By Exchange Rate API</a> · Night-side world map drawn from Natural Earth land data and approximate city locations.</p>
 </footer>
 
 <script>
@@ -416,7 +416,8 @@ let rates={},fiat=null,src='',
   ticks=store.get('fx_ticks2',{pts:[]}),
   alerts=store.get('fx_alerts',[{id:1,cur:'EUR',type:'pct',val:0.5,armed:true}]),
   log=store.get('fx_log',[]),
-  range='live',timer=null,histD=null,histKey='',lastPrev={};
+  range='live',timer=null,histD=null,histKey='',histAt=0,lastPrev={};
+  const lastSeen=store.get('fx_seen',0);   // when Buck Watch last recorded a reading (to find what happened while it was closed)
   const MAJORS=['EUR','GBP','JPY','CAD','AUD','CHF','CNY','MXN','INR','BRL','KRW','SGD','HKD','NZD','SEK','NOK','ZAR','PHP','TRY','PLN'];
 
 const fmt=n=>{if(!isFinite(n))return '—';const a=Math.abs(n);const d=a>=1000?2:a>=1?4:a>=0.01?5:8;return n.toLocaleString('en-US',{minimumFractionDigits:Math.min(2,d),maximumFractionDigits:d})};
@@ -464,18 +465,107 @@ async function load(){
   lastPrev=rates;rates=next;srcOf=src;
   dot.className=liveN?'dot live':'dot wait';
   const day=dayKey();
-  if(open.day!==day){open={day,rates:{...rates}};}
+  if(open.day!==day){open={day,t:Date.now(),rates:{...rates}};}
   for(const c in rates)if(!(c in open.rates))open.rates[c]=rates[c];
   store.set('fx_open',open);
   const keep=new Set([...MAJORS,...favs,sel,...alerts.map(a=>a.cur).filter(Boolean)]);
   const snap={};for(const c of keep)if(rates[c])snap[c]=+rates[c].toPrecision(7);
   const now=Date.now(),cut=now-(24*3600e3+10*60e3);
   ticks.pts=ticks.pts.filter(p=>p[0]>=cut);ticks.pts.push([now,snap]);
-  store.set('fx_ticks2',ticks);
+  store.set('fx_ticks2',ticks);store.set('fx_seen',now);
   const total=Object.keys(rates).length-1;
   $('stat').textContent=`${liveN?'Live':'Daily rates'} · ${total} currencies · updated ${new Date().toLocaleTimeString([], {timeStyle:'medium'})}`;
   $('stat').title=`${liveN} live from Coinbase, ${total-liveN} daily (open.er-api.com / currency-api${daily.asOf?', as of '+daily.asOf:''})${guard?`; ${guard} live quote(s) held back by the accuracy check`:''}`;
-  fillSelects();table();convert();if(INTRA[range])drawIntra();checkAlerts();
+  fillSelects();table();convert();if(INTRA[range])drawIntra();
+  if(!caughtUp){caughtUp=true;catchUp(lastSeen).catch(()=>checkAlerts())}else{checkAlerts();if(Date.now()-hourlyAt>30*60e3)getHourly().then(()=>{if(serverOpen()){table();convert()}})}
+}
+let caughtUp=false;
+
+/* ---------- history recorded while the app is closed ----------
+   A GitHub Action in this repository saves the live rates every 5 minutes to the "data" branch.
+   The app reads it to fill chart gaps, to know each currency's rate at midnight, and to catch alerts it missed. */
+const HIST='https://raw.githubusercontent.com/KabobSaget/buck-watch/data/';
+const ECB=new Set('AUD BRL CAD CHF CNY CZK DKK EUR GBP HKD HUF IDR ILS INR ISK JPY KRW MXN MYR NOK NZD PHP PLN RON SEK SGD THB TRY ZAR'.split(' '));
+let srv={},hourly=null,hourlyAt=0;
+const cleanPts=a=>(Array.isArray(a)?a:[]).filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[1]>0).map(p=>[p[0]*1000,p[1]]);
+async function getHourly(force){
+  if(!force&&hourly&&Date.now()-hourlyAt<30*60e3)return hourly;
+  hourlyAt=Date.now();
+  try{const j=await getJSON(HIST+'hourly.json',8000);if(j&&j.v===1&&Array.isArray(j.t)&&j.r)hourly=j}catch(e){}
+  return hourly;
+}
+async function getSrv(c,force){
+  const h=srv[c];if(!force&&h&&Date.now()-h.at<4*60e3)return h;
+  if(!isFiat(c))return null;
+  try{const j=await getJSON(HIST+'c/'+encodeURIComponent(c)+'.json',8000);srv[c]={at:Date.now(),i:cleanPts(j.i),w:cleanPts(j.w)}}
+  catch(e){srv[c]={at:Date.now(),i:(h&&h.i)||[],w:(h&&h.w)||[]}}
+  return srv[c];
+}
+const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+function serverOpen(){   // today's opening rate for every currency, if the recorder was running at midnight
+  if(!hourly)return false;
+  const m=midnight()/1000,k=hourly.t.findIndex(t=>t>=m);
+  if(k<0||hourly.t[k]-m>90*60)return false;
+  const tOpen=hourly.t[k]*1000;
+  if(open.day===dayKey()&&open.t&&open.t<=tOpen)return false;   // Buck Watch itself saw an earlier rate today
+  for(const c in hourly.r){if(!isFiat(c))continue;const v=Number(hourly.r[c][k]);if(Number.isFinite(v)&&v>0)open.rates[c]=v}
+  open.day=dayKey();open.t=tOpen;store.set('fx_open',open);return true;
+}
+function mergeSeries(local,remote,tol=150e3){   // add recorded points only where Buck Watch has no reading of its own
+  if(!remote.length)return {pts:local,added:0};
+  const L=local.map(p=>p[0]),out=local.slice();let added=0;
+  for(const p of remote){
+    let lo=0,hi=L.length-1;while(lo<=hi){const m=(lo+hi)>>1;L[m]<p[0]?lo=m+1:hi=m-1}
+    const near=Math.min(lo<L.length?Math.abs(L[lo]-p[0]):Infinity,hi>=0?Math.abs(L[hi]-p[0]):Infinity);
+    if(near>tol){out.push(p);added++}
+  }
+  out.sort((a,b)=>a[0]-b[0]);return {pts:out,added};
+}
+async function pool(items,n,fn){const q=items.slice();await Promise.all(Array.from({length:Math.min(n,q.length)},async()=>{while(q.length)await fn(q.shift())}))}
+async function dailySeries(c,days){   // one rate per day: European Central Bank where it covers the currency, otherwise currency-api's daily files
+  const end=new Date(),start=new Date(end-(days+1)*864e5),iso=x=>x.toISOString().slice(0,10);
+  if(ECB.has(c)){
+    try{const j=await getJSON(`https://api.frankfurter.dev/v1/${iso(start)}..?base=USD&symbols=${encodeURIComponent(c)}`);
+      const pts=Object.entries(j.rates||{}).map(([k,v])=>[new Date(k+'T12:00:00Z').getTime(),Number(v&&v[c])]).filter(p=>Number.isFinite(p[1])&&p[1]>0).sort((a,b)=>a[0]-b[0]);
+      if(pts.length>=2)return {pts,src:'European Central Bank daily rates'}}catch(e){}
+  }
+  const cache=store.get('fx_hist',{}),dates=[];
+  for(let k=days;k>=1;k--)dates.push(iso(new Date(Date.now()-k*864e5)));
+  await pool(dates.filter(d=>!cache[d]),6,async d=>{
+    try{const j=await firstOK([`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${d}/v1/currencies/usd.min.json`,`https://${d}.currency-api.pages.dev/v1/currencies/usd.min.json`]);
+      const m={};for(const [k,v] of Object.entries(j.usd||{})){const C=k.toUpperCase(),n=Number(v);if(isFiat(C)&&Number.isFinite(n)&&n>0)m[C]=+n.toPrecision(7)}
+      if(Object.keys(m).length)cache[d]=m}catch(e){}
+  });
+  for(const d of Object.keys(cache))if(d<iso(new Date(Date.now()-40*864e5)))delete cache[d];
+  store.set('fx_hist',cache);
+  const pts=dates.filter(d=>cache[d]&&cache[d][c]).map(d=>[new Date(d+'T12:00:00Z').getTime(),cache[d][c]]);
+  return {pts,src:'daily rates'};
+}
+async function catchUp(since){   // after a break: today's open from the recorder, then any alerts that fired while closed
+  await getHourly(true);
+  const changed=serverOpen();
+  if(changed){table();convert();if(INTRA[range])drawIntra()}
+  if(!since||Date.now()-since<10*60e3){checkAlerts();return}
+  const list=alerts.filter(a=>a.type!=='basket'&&a.cur);if(!list.length){checkAlerts();return}
+  await Promise.all([...new Set(list.map(a=>a.cur))].map(c=>getSrv(c,true)));
+  const lines=[],today=midnight();
+  for(const a of list){
+    const h=srv[a.cur];if(!h)continue;
+    let hit=null;
+    for(const [t,v] of h.i){
+      if(t<=since||t>Date.now()-60e3)continue;
+      if(a.type==='below'&&v<a.val){hit=`$1 bought ${fmt(v)} ${a.cur}`;}
+      else if(a.type==='pct'&&t>=today&&open.rates[a.cur]){const p=(v-open.rates[a.cur])/open.rates[a.cur]*100;if(p<=-a.val)hit=`${Math.abs(p).toFixed(3)}% weaker`}
+      if(hit){hit+=` at ${tLbl(t)}`;break}
+    }
+    if(hit){
+      const line=`While Buck Watch was closed: ${describe(a)} (${hit})`;
+      log.unshift({t:Date.now(),msg:line});lines.push(line);
+      const m=measure(a);if(m&&m.hit)a.armed=false;   // still past the trigger now, so don't alert twice
+    }
+  }
+  if(lines.length){log=log.slice(0,100);store.set('fx_log',log);store.set('fx_alerts',alerts);notify(lines)}
+  checkAlerts();
 }
 
 function fillSelects(){
@@ -578,33 +668,35 @@ function change(lbl,pts,dp){
   return `${lbl}: <span class="${pct>=0?'up':'dn'}">dollar ${pct>=0?'stronger':'weaker'} by ${Math.abs(pct).toFixed(dp)}%</span>`;
 }
 function drawIntra(){
-  const R=INTRA[range];$('ctitle').textContent=`${sel} per US dollar, ${R.title}`;
-  const since=R.since(),pts=ticks.pts.filter(p=>p[0]>=since&&p[1][sel]).map(p=>[p[0],p[1][sel]]);
-  if(pts.length<2){$('cchg').textContent='';msg(ticks.pts.length?`Not enough ${sel} readings in this period yet. Buck Watch records a reading every minute while it's open.`:'Collecting live data. The line appears after a couple of minutes.');return}
+  const R=INTRA[range],c=sel;$('ctitle').textContent=`${c} per US dollar, ${R.title}`;
+  const since=R.since(),h=srv[c];
+  const local=ticks.pts.filter(p=>p[0]>=since&&p[1][c]).map(p=>[p[0],p[1][c]]);
+  const {pts,added}=mergeSeries(local,h?h.i.filter(p=>p[0]>=since):[]);
+  if(rates[c]&&pts.length&&Date.now()-pts[pts.length-1][0]>30e3)pts.push([Date.now(),rates[c]]);
+  if(!h||Date.now()-h.at>4*60e3)getSrv(c).then(()=>{if(INTRA[range]&&sel===c)drawIntra()});
+  if(pts.length<2){$('cchg').textContent='';msg(h?`Not enough ${c} readings in this period yet. The line fills in as new readings arrive.`:'Loading readings…');return}
   const span=pts[pts.length-1][0]-pts[0][0],want=Date.now()-since;
-  const partial=span<want*0.9?` · history covers ${Math.max(1,Math.round(span/60e3))} min (only while Buck Watch is open)`:'';
-  $('cchg').innerHTML=(range==='live'&&pctToday(sel)!=null?change(R.lbl,[[0,open.rates[sel]],[0,rates[sel]]],3):change(R.lbl,pts,3))+esc(partial);
-  plot(pts,{tick:(pts[pts.length-1][0]-pts[0][0]>3*3600e3)?hLbl:tLbl,tip:(t,last)=>last?`Latest · ${dtLbl(t)}`:dtLbl(t),xTitle:range==='24h'?'Time, last 24 hours (your local time)':'Time (your local time)',gap:5*60e3});
+  let note=added?' · includes readings recorded while Buck Watch was closed':'';
+  if(span<want*0.85)note+=` · history starts ${tLbl(pts[0][0])}`;
+  $('cchg').innerHTML=(range==='live'&&pctToday(c)!=null?change(R.lbl,[[0,open.rates[c]],[0,rates[c]]],3):change(R.lbl,pts,3))+esc(note);
+  plot(pts,{tick:span>3*3600e3?hLbl:tLbl,tip:(t,last)=>last?`Latest · ${dtLbl(t)}`:dtLbl(t),xTitle:range==='24h'?'Time, last 24 hours (your local time)':'Time (your local time)',gap:25*60e3});
 }
 async function drawDaily(){
-  const R=DAILY[range],key=sel+range;$('ctitle').textContent=`${sel} per US dollar, ${R.title}`;
-  if(histKey===key&&histD){finishDaily(R);return}
+  const R=DAILY[range],c=sel,r=range,key=c+r;$('ctitle').textContent=`${c} per US dollar, ${R.title}`;
+  if(histKey===key&&histD&&Date.now()-histAt<10*60e3){finishDaily(R);return}
   $('cchg').textContent='';msg('Loading history…');
-  const end=new Date(),start=new Date(end-(R.days+1)*864e5),d=x=>x.toISOString().slice(0,10);
-  try{
-    const j=await getJSON(`https://api.frankfurter.dev/v1/${d(start)}..?base=USD&symbols=${encodeURIComponent(sel)}`);
-    const pts=Object.entries(j.rates).map(([k,v])=>[new Date(k+'T12:00:00').getTime(),v[sel]]).filter(p=>p[1]!=null);
-    if(pts.length<2)throw new Error('none');
-    histD=pts;histKey=key;
-    if(DAILY[range]&&sel+range===key)finishDaily(R);
-  }catch(e){
-    histD=null;histKey='';if(DAILY[range])msg(`No ${range.toUpperCase()} history for ${sel}. The free daily source covers about 30 major currencies.`);
-  }
+  const [d,h]=await Promise.all([dailySeries(c,R.days+1),r==='1w'?getSrv(c):Promise.resolve(null)]);
+  if(sel!==c||range!==r)return;
+  const from=Date.now()-(R.days+0.5)*864e5;
+  let pts=d.pts.filter(p=>p[0]>=from),note=d.src,wFrom=Infinity;
+  if(h&&h.w.length>=2){wFrom=h.w[0][0];pts=pts.filter(p=>p[0]<wFrom-6*3600e3).concat(h.w.filter(p=>p[0]>=from));note=pts.some(p=>p[0]<wFrom)?`${d.src}, then 30-minute readings`:'30-minute readings'}
+  if(pts.length<2){histD=null;histKey='';msg(`No ${R.title} history for ${c} yet.`);return}
+  histD={pts,note,wFrom};histKey=key;histAt=Date.now();finishDaily(R);
 }
 function finishDaily(R){
-  const pts=histD.slice();if(rates[sel])pts.push([Date.now(),rates[sel]]);
-  $('cchg').innerHTML=change(R.lbl,pts,2)+' · daily closes + live rate now';
-  plot(pts,{tick:dLbl,tip:(t,last)=>last?`Now · ${dtLbl(t)}`:new Date(t).toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',year:'numeric'})+' (daily rate)',xTitle:'Date',gap:0});
+  const pts=histD.pts.slice();if(rates[sel])pts.push([Date.now(),rates[sel]]);
+  $('cchg').innerHTML=change(R.lbl,pts,2)+esc(` · ${histD.note} + live rate now`);
+  plot(pts,{tick:dLbl,tip:(t,last)=>last?`Now · ${dtLbl(t)}`:t>=histD.wFrom?dtLbl(t):new Date(t).toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})+' (daily rate)',xTitle:'Date',gap:0});
 }
 function drawChart(){INTRA[range]?drawIntra():drawDaily()}
 const ro=new ResizeObserver(()=>{if(INTRA[range])drawIntra();else if(histD&&histKey===sel+range)finishDaily(DAILY[range])});ro.observe($('chart'));
@@ -639,7 +731,8 @@ function notify(lines){
   try{if('Notification' in window&&Notification.permission==='granted')new Notification('Buck Watch: dollar weakening',{body:lines.join('\n')})}catch(e){}
   try{document.title='⚠ Buck Watch alert';setTimeout(()=>document.title='Buck Watch',15000)}catch(e){}
 }
-function beep(){try{const C=new (window.AudioContext||window.webkitAudioContext)();[0,0.25].forEach(d=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.15,C.currentTime+d);g.gain.exponentialRampToValueAtTime(0.001,C.currentTime+d+0.2);o.connect(g).connect(C.destination);o.start(C.currentTime+d);o.stop(C.currentTime+d+0.22)})}catch(e){}}
+function beep(){if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;   // browsers only allow sound after you've clicked or tapped the page
+  try{const C=new (window.AudioContext||window.webkitAudioContext)();[0,0.25].forEach(d=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.15,C.currentTime+d);g.gain.exponentialRampToValueAtTime(0.001,C.currentTime+d+0.2);o.connect(g).connect(C.destination);o.start(C.currentTime+d);o.stop(C.currentTime+d+0.22)})}catch(e){}}
 function renderAlerts(){
   $('alist').innerHTML=alerts.length?alerts.map(a=>`<li><div>${esc(describe(a))}<div class="sub">${esc(a.now||'')}</div></div><span style="display:flex;gap:8px;align-items:center"><span class="pill${a.hit?' hit':''}">${a.hit?'Triggered':'Watching'}</span><button class="ghost" data-del="${esc(a.id)}" aria-label="Delete alert" style="min-height:36px;padding:4px 10px">✕</button></span></li>`).join(''):'<li class="sub">No alerts yet. Add one above.</li>';
   $('log').innerHTML=log.length?log.map(l=>`<li><div>${esc(l.msg)}<div class="sub">${esc(new Date(l.t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</div></div></li>`).join(''):'<li class="sub">No alerts have fired yet.</li>';
@@ -647,7 +740,7 @@ function renderAlerts(){
 function syncForm(){const t=$('aType').value;$('aCur').disabled=t==='basket';
   const c=$('aCur').value||'EUR';
   $('aValLbl').textContent=t==='below'?`Rate (${c} per $1)`:'Percent (%)';
-  $('aHint').textContent=t==='pct'?`Example: 0.5 alerts you if $1 buys 0.5% less ${c} than at the start of today.`:t==='below'?`Alerts you when $1 buys fewer ${c} than this number. Prefilled just under today's rate.`:'Uses every currency you starred (★) in the table below. Currency choice is not needed.';
+  $('aHint').textContent=t==='pct'?`Example: 0.5 alerts you if $1 buys 0.5% less ${c} than at the start of today.`:t==='below'?`Alerts you when $1 buys fewer ${c} than this number. Prefilled just under today's rate.`:'Uses every currency you starred (★) in the table below, so no currency is needed here.';
   if(t==='below'){const r=rates[$('aCur').value];if(r)$('aVal').value=+(r*0.995).toPrecision(5)}else if(!$('aVal').value||+$('aVal').value>20)$('aVal').value=0.5}
 $('aType').addEventListener('change',syncForm);$('aCur').addEventListener('change',syncForm);
 $('aform').addEventListener('submit',e=>{
@@ -678,6 +771,14 @@ $('ranges').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if
 $('refresh').addEventListener('click',load);
 function setAuto(){clearInterval(timer);if($('auto').checked)timer=setInterval(load,60*1000)}
 $('auto').addEventListener('change',setAuto);
+let hiddenAt=0;   // coming back after a while (phone locked, tab in the background): refresh and fill the gap
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(!hiddenAt||Date.now()-hiddenAt<3*60e3)return;
+  const since=ticks.pts.length?ticks.pts[ticks.pts.length-1][0]:hiddenAt;
+  hiddenAt=0;srv={};histKey='';
+  load().then(()=>catchUp(since)).catch(()=>{});
+});
 renderAlerts();syncForm();load();setAuto();
 }
 </script>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-taezpZlXYlEr+KNqFiXd4NamF8dbmzAMgY0X+9dW8rs=' 'sha256-dm8SuY2/NwkkNzsSRSx7tbs7C1q0GQRW5WPWxDafeFE=' 'sha256-bdMYhp1SvhEB0GO6wC/iXISAjNAlS9tzX2s4ouDKp3M=' https://giscus.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://open.er-api.com https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://api.frankfurter.dev https://formsubmit.co https://giscus.app https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://giscus.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-taezpZlXYlEr+KNqFiXd4NamF8dbmzAMgY0X+9dW8rs=' 'sha256-dm8SuY2/NwkkNzsSRSx7tbs7C1q0GQRW5WPWxDafeFE=' 'sha256-bdMYhp1SvhEB0GO6wC/iXISAjNAlS9tzX2s4ouDKp3M=' https://giscus.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://giscus.app; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://raw.githubusercontent.com https://open.er-api.com https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://api.frankfurter.dev https://formsubmit.co https://giscus.app https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://giscus.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Contact · Buck Watch</title>
@@ -178,6 +178,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .side li b{display:block;color:var(--ink);font-weight:600;font-size:15px}
 .side svg{width:24px;height:24px;color:var(--amber);margin-top:2px}
 #giscusBox{min-height:180px}
+/* backup for giscus's own stylesheet: full-width, borderless comments frame */
+.giscus,.giscus-frame{width:100%}
+.giscus-frame{border:none;color-scheme:normal;display:block}
+.giscus-frame--loading{opacity:0}
 .setup{color:var(--mute);font-size:15px;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
 @media(max-width:960px){.contact{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.cform{grid-template-columns:minmax(0,1fr)}.formfoot button{width:100%}}

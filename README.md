@@ -22,9 +22,10 @@ Exchange rates move all day, and most people find out only when they pay for som
 
 | Feature | What you get |
 |---|---|
-| **Live exchange rates** | 150+ currencies in use today, compared with $1. Major currencies update every minute and are marked **Live**; the rest update daily and are marked **Daily**. |
+| **Live exchange rates** | 150+ currencies in use today, compared with $1. Most update every minute and are marked **Live**; the rest update daily and are marked **Daily**. |
 | **Instant converter** | Convert any amount from dollars to another currency, or back to dollars, at the latest rate. |
 | **Trend charts** | Today, 1-hour, 24-hour, 1-week and 1-month views. Hover over the line, or tap it on a phone, to read the exact rate at any point. |
+| **No gaps while you're away** | A recorder saves the rates every 5 minutes around the clock, so the charts are complete when you reopen Buck Watch, and any alerts that triggered while it was closed are listed for you. |
 | **Dollar-weakness alerts** | Get alerted when the dollar drops by a set percentage today, falls below a rate you choose, or weakens against your starred currencies as a group. Alerts appear as an on-page banner, a sound and an optional desktop notification. |
 | **Favorites and search** | Star the currencies you care about to keep them on top, and search by code or name (for example "yen" or "peso"). |
 | **Daily change at a glance** | Every currency shows whether the dollar is stronger (green) or weaker (red) than at the start of the day. |
@@ -51,17 +52,23 @@ The whole tool adjusts to small screens, so you can check rates and charts on th
 Buck Watch combines three free public data feeds and uses the best available rate for each currency:
 
 - **Coinbase exchange-rate feed:** live mid-market rates, checked every minute.
-- **open.er-api.com:** daily rates for every other currency.
-- **currency-api (open source):** extra coverage and a backup.
+- **[ExchangeRate-API](https://www.exchangerate-api.com) (open access):** daily rates for any other currency.
+- **currency-api (open source):** extra coverage, a backup, and daily history for the week and month charts.
 
-A live quote that differs by more than 6% from the daily rates is treated as a likely glitch and replaced with the daily rate. The 1-week and 1-month charts use European Central Bank daily reference rates. Buck Watch only lists currencies in circulation today, so retired currencies such as the German mark or the Bulgarian lev don't appear.
+A live quote that differs by more than 6% from the daily rates is treated as a likely glitch and replaced with the daily rate. The week and month charts use European Central Bank daily reference rates where available. Buck Watch only lists currencies in circulation today, so retired currencies such as the German mark or the Bulgarian lev don't appear.
 
 ## Good to know
 
 - **Reference rates only.** These are mid-market rates for information. Banks, card companies and exchange counters add their own fees and margins, and this is not financial advice.
-- **Alerts need the page open.** Alerts and the Today, 1H and 24H charts work while Buck Watch is open in your browser, including in a background tab.
+- **Pop-up alerts need the app open.** Banners, sounds and desktop notifications appear while Buck Watch is open, including in a background tab. Alerts that trigger while it's closed are listed in Alert history when you come back.
 - **Weekends are quiet.** Currency markets close from Friday afternoon to Sunday afternoon (US time), so rates barely move then.
 - **Your data stays with you.** Your favorites, alerts and chart history are saved only in your own browser. There are no accounts, ads or analytics.
+
+## How the history recorder works
+
+A GitHub Action in this repository ([`.github/workflows/record-rates.yml`](.github/workflows/record-rates.yml)) runs every 5 minutes. It saves the latest rates to the `data` branch, keeping 26 hours of 5-minute readings and 8 days of 30-minute readings for each currency, plus an hourly snapshot used for each day's opening rate. Each run replaces the branch, so the repository stays small. Scheduled runs can occasionally be a few minutes late when GitHub is busy.
+
+GitHub pauses scheduled workflows in public repositories after 60 days with no activity in the repository. If that happens, open the **Actions** tab, choose **Record exchange rates**, and click **Enable workflow**.
 
 ## Contact
 
