@@ -1,0 +1,87 @@
+# Buck Watch rate recorder
+# Saves the US dollar exchange rates every 5 minutes, even when nobody has the app open,
+# so the charts have no gaps when you come back. The history is kept on a separate branch
+# named "data" (replaced on each run, so the repository stays small) and the app reads it from there.
+name: Record exchange rates
+
+on:
+  schedule:
+    - cron: '2-59/5 * * * *'   # every 5 minutes, offset from the top of the hour when GitHub is busiest
+  workflow_dispatch:           # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: record-rates
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Get the saved history
+        run: |
+          git clone --quiet --depth 1 --branch data "https://github.com/${{ github.repository }}.git" out || mkdir -p out
+          rm -rf out/.git
+
+      - name: Record the latest rates
+        run: |
+          cat > record.mjs <<'EOF'
+          import fs from 'node:fs';
+          const OUT='out';
+          // Currencies in circulation today (same list the app uses)
+          const ACTIVE=new Set('AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX UYU UZS VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG'.split(' '));
+          const now=Math.round(Date.now()/1000);
+          async function get(u){
+            for(let i=0;i<3;i++){
+              try{const r=await fetch(u,{headers:{'User-Agent':'buck-watch-rate-recorder'}});if(r.ok)return await r.json()}catch(e){}
+              await new Promise(r=>setTimeout(r,4000));
+            }
+            throw new Error('Could not reach '+u);
+          }
+          const j=await get('https://api.coinbase.com/v2/exchange-rates?currency=USD');
+          const snap={};
+          for(const [c,v] of Object.entries((j.data&&j.data.rates)||{})){const n=Number(v);if(ACTIVE.has(c)&&Number.isFinite(n)&&n>0)snap[c]=+n.toPrecision(7)}
+          if(Object.keys(snap).length<30)throw new Error('Too few rates: '+Object.keys(snap).length);
+          const read=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){return null}};
+          fs.mkdirSync(OUT+'/c',{recursive:true});
+          // One file per currency: "i" = 5-minute readings for 26 hours, "w" = 30-minute readings for 8 days
+          for(const [c,v] of Object.entries(snap)){
+            const f=OUT+'/c/'+c+'.json';
+            const d=read(f)||{v:1,c,i:[],w:[]};
+            d.i=(d.i||[]).filter(p=>p[0]>now-26*3600);d.i.push([now,v]);
+            d.w=(d.w||[]).filter(p=>p[0]>now-8*86400);
+            const lw=d.w[d.w.length-1];if(!lw||now-lw[0]>=29*60)d.w.push([now,v]);
+            d.updated=now;fs.writeFileSync(f,JSON.stringify(d));
+          }
+          // Hourly snapshot of every currency for 50 hours (gives the app "today's open" for any time zone)
+          const H=read(OUT+'/hourly.json')||{v:1,t:[],r:{}};
+          const lastH=H.t[H.t.length-1];
+          if(!lastH||Math.floor(lastH/3600)!==Math.floor(now/3600)){
+            H.t.push(now);const n=H.t.length;
+            for(const c of new Set([...Object.keys(H.r),...Object.keys(snap)])){const a=H.r[c]||(H.r[c]=Array(n-1).fill(null));a.push(snap[c]??null)}
+            const cut=now-50*3600;let k=0;while(k<H.t.length&&H.t[k]<cut)k++;
+            if(k){H.t=H.t.slice(k);for(const c in H.r)H.r[c]=H.r[c].slice(k)}
+            for(const c in H.r)if(H.r[c].every(x=>x==null))delete H.r[c];
+          }
+          H.updated=now;fs.writeFileSync(OUT+'/hourly.json',JSON.stringify(H));
+          fs.writeFileSync(OUT+'/status.json',JSON.stringify({v:1,updated:now,currencies:Object.keys(snap).length}));
+          console.log('Recorded '+Object.keys(snap).length+' currencies at '+new Date(now*1000).toISOString());
+          EOF
+          node record.mjs
+
+      - name: Save the history to the data branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init --quiet -b data
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Rates recorded $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push --quiet --force "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" data
