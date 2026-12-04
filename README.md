@@ -4,7 +4,7 @@
 
 Buck Watch is a free, live forex tracker for the US dollar. It shows what $1 is worth in more than 150 world currencies, updates every minute, and alerts you when the dollar starts to weaken. It runs in your web browser with nothing to install and no account to create.
 
-**Open it here: [kabobsaget.github.io/buck-watch](https://kabobsaget.github.io/buck-watch/)**
+**Open it here: [buckwatch.pixelpeaktools.com](https://buckwatch.pixelpeaktools.com/)**
 
 ![Buck Watch overview: live converter and today's EUR chart over a night-time world map](screenshots/overview.png)
 
@@ -40,7 +40,7 @@ The whole tool adjusts to small screens, so you can check rates and charts on th
 
 ## How to use it
 
-1. Open [Buck Watch](https://kabobsaget.github.io/buck-watch/). Rates load in a few seconds, and the dot at the top turns green when live data is flowing.
+1. Open [Buck Watch](https://buckwatch.pixelpeaktools.com/). Rates load in a few seconds, and the dot at the top turns green when live data is flowing.
 2. Pick a currency in the **Converter** and type an amount.
 3. Use the **Today / 1H / 24H / 1W / 1M** buttons to see how the rate has moved.
 4. Click ★ next to the currencies you follow most.
@@ -72,7 +72,7 @@ GitHub pauses scheduled workflows in public repositories after 60 days with no a
 
 ## Contact
 
-Questions, feedback or a rate that looks wrong? Visit the [contact page](https://kabobsaget.github.io/buck-watch/contact.html) to send a message or leave a comment.
+Questions, feedback or a rate that looks wrong? Visit the [contact page](https://buckwatch.pixelpeaktools.com/contact.html) to send a message or leave a comment.
 
 ---
 
