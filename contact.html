@@ -408,7 +408,7 @@ $('cform').addEventListener('submit',async e=>{
     if(r.ok&&String(j.success)==='true'){f.reset();note('Thanks! Your message was sent. We\'ll get back to you by email.','ok');return}
     const m=String(j.message||'');
     if(/activat/i.test(m)){note('This contact form is waiting to be activated. The site owner has been emailed an activation link; once it is clicked, messages will go through. Please try again later, or leave a comment below.','err');return}
-    if(/web server|html file/i.test(m)){note('This form only works on the live website (kabobsaget.github.io/buck-watch/contact.html), not from a downloaded copy of the page.','err');return}
+    if(/web server|html file/i.test(m)){note('This form only works on the live website (buckwatch.pixelpeaktools.com/contact.html), not from a downloaded copy of the page.','err');return}
     throw new Error(m||('HTTP '+r.status));
   }catch(err){console.warn('Contact form error:',err&&err.message);note('Sorry, your message could not be sent right now'+(err&&err.message&&!/fetch/i.test(err.message)?' ('+err.message+')':'')+'. Please try again in a few minutes, or leave a comment below.','err')}
   finally{btn.disabled=!CONTACT_EMAIL;btn.textContent='Send message'}
