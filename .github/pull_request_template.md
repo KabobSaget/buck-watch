@@ -1,4 +1,3 @@
-[pull_request_template.md](https://github.com/user-attachments/files/36070015/pull_request_template.md)
 ## What does this change?
 
 <!-- A short description of what you changed and why. -->
