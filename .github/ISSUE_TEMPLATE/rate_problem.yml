@@ -1,0 +1,93 @@
+name: Wrong or missing rate
+description: A rate looks wrong, a currency is missing, or a currency shouldn't be listed.
+title: "[Rate]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Buck Watch shows mid-market reference rates. Banks, card companies and exchange counters add their own fees, so their rates will always differ a little. A difference of more than about 1% from another reference source is worth reporting.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - A rate looks wrong
+        - A currency is missing
+        - A currency is listed but is no longer used
+        - A chart shows wrong or missing history
+        - The currency name is wrong
+    validations:
+      required: true
+
+  - type: input
+    id: currency
+    attributes:
+      label: Currency code
+      description: The three-letter code shown in Buck Watch, such as EUR or JPY.
+      placeholder: JPY
+    validations:
+      required: true
+
+  - type: input
+    id: shown
+    attributes:
+      label: What Buck Watch showed
+      placeholder: "1 USD = 152.41 JPY"
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and where it comes from
+      description: Please include a link to a reliable source, such as a central bank or a major financial news site.
+      placeholder: "About 161.4 JPY per US dollar on the European Central Bank's reference rates for Dec 2: https://…"
+    validations:
+      required: true
+
+  - type: input
+    id: when
+    attributes:
+      label: When did you see it?
+      description: Date, time and your time zone. Rates change all day, so this matters.
+      placeholder: Dec 8, 2026, 4:15 PM Pacific time
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tag
+    attributes:
+      label: Tag next to the currency in the rates table
+      options:
+        - Live
+        - Daily
+        - Not sure, or the currency isn't listed
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you see it?
+      multiple: true
+      options:
+        - Rates table
+        - Converter
+        - Today chart
+        - 1H chart
+        - 24H chart
+        - 1W chart
+        - 1M chart
+        - An alert
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot or anything else
+      description: Drag a screenshot into this box if you have one.
+    validations:
+      required: false
