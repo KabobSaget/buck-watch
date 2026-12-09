@@ -1,0 +1,20 @@
+Buck Watch
+Copyright 2026 KabobSaget (Pixel Peak Tools)
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+Buck Watch does not include third-party code or data in this repository.
+While it runs, it loads the following from their own servers, each under
+its own terms:
+
+- Exchange-rate data from Coinbase, ExchangeRate-API ("Rates By Exchange
+  Rate API", https://www.exchangerate-api.com), the open-source currency-api
+  by fawazahmed0, and the Frankfurter API (European Central Bank reference
+  rates).
+- Land outlines from the world-atlas package (ISC License), made from
+  Natural Earth data (public domain).
+- The Inter and Space Grotesk fonts from Google Fonts (SIL Open Font
+  License 1.1).
+- The comments section by giscus (MIT License) and contact-form delivery by
+  FormSubmit.

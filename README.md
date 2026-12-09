@@ -2,6 +2,8 @@
 
 **Know the moment the dollar blinks.**
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 Buck Watch is a free, live forex tracker for the US dollar. It shows what $1 is worth in more than 150 world currencies, updates every minute, and alerts you when the dollar starts to weaken. It runs in your web browser with nothing to install and no account to create.
 
 **Open it here: [buckwatch.pixelpeaktools.com](https://buckwatch.pixelpeaktools.com/)**
@@ -70,9 +72,23 @@ A GitHub Action in this repository ([`.github/workflows/record-rates.yml`](.gith
 
 GitHub pauses scheduled workflows in public repositories after 60 days with no activity in the repository. If that happens, open the **Actions** tab, choose **Record exchange rates**, and click **Enable workflow**.
 
+## Contributing
+
+Bug reports, rate corrections, ideas and code are all welcome. Read the [contributing guide](CONTRIBUTING.md) to get started, then [open an issue](https://github.com/KabobSaget/buck-watch/issues/new/choose) with one of the forms:
+
+- **Bug report:** something is broken, wrong or hard to use
+- **Wrong or missing rate:** a rate looks off, or a currency is missing or retired
+- **Feature request:** an idea that would make Buck Watch more useful
+
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem privately, see the [security policy](SECURITY.md).
+
 ## Contact
 
 Questions, feedback or a rate that looks wrong? Visit the [contact page](https://buckwatch.pixelpeaktools.com/contact.html) to send a message or leave a comment.
+
+## License
+
+Buck Watch is open source under the [Apache License 2.0](LICENSE). You're free to use, change and share it, including commercially, as long as you keep the copyright and license notices. See [NOTICE](NOTICE) for credits to the data services, fonts and map data the app uses, each of which has its own terms.
 
 ---
 
