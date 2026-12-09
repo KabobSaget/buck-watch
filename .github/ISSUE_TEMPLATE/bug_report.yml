@@ -1,19 +1,114 @@
-## What does this change?
+name: Bug report
+description: Something in Buck Watch is broken, wrong or hard to use.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem! The more detail you give, the faster it can be fixed.
 
-<!-- A short description of what you changed and why. -->
+        **Security problem?** Please don't report it here. Follow the [security policy](https://github.com/KabobSaget/buck-watch/security/policy) to report it privately.
+        **A rate looks wrong or a currency is missing?** Use the [rate problem form](https://github.com/KabobSaget/buck-watch/issues/new?template=rate_problem.yml) instead.
 
-Fixes #<!-- issue number, if there is one -->
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem in a sentence or two.
+      placeholder: The 24H chart stays blank after I switch currencies.
+    validations:
+      required: true
 
-## Screenshots
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can someone else see the same problem?
+      placeholder: |
+        1. Open buckwatch.pixelpeaktools.com
+        2. Choose GBP in the converter
+        3. Click 24H
+        4. The chart says "Loading readings…" and never changes
+    validations:
+      required: true
 
-<!-- For anything visual, add before-and-after screenshots. Delete this section if it doesn't apply. -->
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: The chart should show the last 24 hours of GBP rates.
+    validations:
+      required: true
 
-## Checklist
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of Buck Watch?
+      multiple: true
+      options:
+        - Rates table
+        - Converter
+        - Charts
+        - Alerts or notifications
+        - Installing the app
+        - Contact page or comments
+        - Layout, text or design
+        - Something else
+    validations:
+      required: true
 
-- [ ] I read [CONTRIBUTING.md](https://github.com/KabobSaget/buck-watch/blob/main/CONTRIBUTING.md).
-- [ ] The page loads with no errors in the browser console.
-- [ ] I checked the layout on a phone-sized window and on a desktop.
-- [ ] If I edited a `<script>` block, I ran `python3 tools/update-csp.py`.
-- [ ] If I changed a page, the manifest or icons, I increased `VERSION` in `sw.js`.
-- [ ] If I added a new data source, I added it to the page's `connect-src` and credited it in the README.
-- [ ] I agree that my contribution is licensed under the [Apache License 2.0](https://github.com/KabobSaget/buck-watch/blob/main/LICENSE).
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Windows computer
+        - Mac
+        - Linux computer
+        - Chromebook
+        - Android phone or tablet
+        - iPhone
+        - iPad
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: You can usually find this in your browser's About or Help menu.
+      placeholder: Chrome 131, Safari 18, Firefox 133…
+    validations:
+      required: true
+
+  - type: dropdown
+    id: installed
+    attributes:
+      label: Are you using the installed app?
+      options:
+        - No, in a browser tab
+        - Yes, installed on my phone or tablet
+        - Yes, installed on my computer
+        - Inside a Google Sites page
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or error messages
+      description: |
+        Drag images into this box to attach them. If you can, also paste any red error lines from your browser's developer console (press F12 on a computer, then open the Console tab).
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues and this hasn't been reported yet.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
