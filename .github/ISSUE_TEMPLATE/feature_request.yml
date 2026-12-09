@@ -1,0 +1,58 @@
+name: Feature request
+description: Suggest an idea that would make Buck Watch more useful.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea! Telling us about the problem you're trying to solve helps the most, even if you're not sure what the solution should look like.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: What are you trying to do, and what gets in the way today?
+      placeholder: I'm saving for a trip to Japan, and I'd like to know when the dollar is at its strongest against the yen this month.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could Buck Watch help? Sketches and screenshots are welcome.
+      placeholder: An alert that fires when the dollar hits its best rate against a currency in the last 30 days.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything you've tried instead?
+      description: Workarounds you use now, or other apps that do this well.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who would this help most?
+      multiple: true
+      options:
+        - Travelers
+        - Online shoppers and freelancers
+        - People sending money abroad
+        - Small businesses
+        - People following the economy
+        - Everyone
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Want to help build it?
+      options:
+        - label: I'd like to work on this myself. (See CONTRIBUTING.md to get started.)
+          required: false
