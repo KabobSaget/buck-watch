@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zaGrDhvy0D2aYEFDD49EQvcDZDenEOqnkUASY+tARqU=' 'sha256-bYr67zxhXrmSxzP/Ng+0LtYSoQL61F49VmYl3sbJXRw=' 'sha256-bdMYhp1SvhEB0GO6wC/iXISAjNAlS9tzX2s4ouDKp3M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://raw.githubusercontent.com https://open.er-api.com https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://api.frankfurter.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zaGrDhvy0D2aYEFDD49EQvcDZDenEOqnkUASY+tARqU=' 'sha256-qaeK2cTjSfeHWoa00xV3tVUwSwhaPLebEqOPdc2ZuT0=' 'sha256-bdMYhp1SvhEB0GO6wC/iXISAjNAlS9tzX2s4ouDKp3M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://rates.pixelpeaktools.com https://raw.githubusercontent.com https://open.er-api.com https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://api.frankfurter.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Buck Watch</title>
@@ -265,7 +265,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     </div>
     <div class="scroll">
       <table>
-        <thead><tr><th style="width:40px"><span class="hide-s">★</span></th><th>Code</th><th class="hide-s">Currency</th><th class="r">1 USD =</th><th class="r">1 unit = USD</th><th class="r">USD today</th></tr></thead>
+        <thead><tr><th style="width:40px"><span class="hide-s">★</span></th><th>Code</th><th class="hide-s">Currency</th><th class="r">1 USD =</th><th class="r">1 unit = USD</th><th class="r" id="thToday">USD today</th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
@@ -275,7 +275,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 <footer class="wrap">
   <div class="panel notes">
     <div><h3>Where the rates come from</h3><p>Three free public feeds, layered for coverage and accuracy. Coinbase's exchange-rate feed supplies live mid-market rates every minute (marked <b>Live</b>). ExchangeRate-API and the open-source currency-api fill in any other currency with daily rates (marked <b>Daily</b>). A live quote that differs by more than 6% from the daily rates is held back as a likely glitch. The week and month charts use European Central Bank daily rates where available.</p></div>
-    <div><h3>How "today" and the charts work</h3><p>"USD today" compares each rate with its level at midnight, your time: green means the dollar is stronger, red means weaker. Buck Watch takes a reading every minute while it's open, and a recorder saves one every 5 minutes around the clock, so the charts have no gaps after you close the app. Forex markets close on weekends, so lines go flat then.</p></div>
+    <div><h3>How "today" and the charts work</h3><p>"USD today" compares each rate with its level at midnight, your time, when that's known; otherwise the column shows the time it compares from. Green means the dollar is stronger, red means weaker. Buck Watch takes a reading every minute while it's open, and a recorder saves readings while it's closed to fill the gaps. Forex markets close on weekends, so lines go flat then.</p></div>
     <div><h3>Good to know</h3><p>These are reference rates for information only, not the exact rate a bank or card will charge, and not financial advice. Banners, sounds and desktop notifications appear only while Buck Watch is open; alerts that trigger while it's closed are listed in Alert history when you return.</p></div>
   </div>
   <p class="copy">Buck Watch · <a href="https://www.exchangerate-api.com" style="color:inherit">Rates By Exchange Rate API</a> · Night-side world map drawn from Natural Earth land data and approximate city locations.</p>
@@ -423,6 +423,9 @@ let rates={},fiat=null,src='',
 
 const fmt=n=>{if(!isFinite(n))return '—';const a=Math.abs(n);const d=a>=1000?2:a>=1?4:a>=0.01?5:8;return n.toLocaleString('en-US',{minimumFractionDigits:Math.min(2,d),maximumFractionDigits:d})};
 const pctToday=c=>{const o=open.rates[c],r=rates[c];return o&&r?(r-o)/o*100:null};
+// The day's starting rate is the midnight rate when the recorder had one; otherwise it's the first rate Buck Watch saw today.
+const openIsMidnight=()=>{const m=new Date();m.setHours(0,0,0,0);return !open.t||open.t-m.getTime()<=90*60e3};
+const openLabel=()=>openIsMidnight()?"today's open":new Date(open.t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
 
 
 /* ---------- rate engine: live feed layered over two daily feeds ---------- */
@@ -476,30 +479,37 @@ async function load(){
   store.set('fx_ticks2',ticks);store.set('fx_seen',now);
   const total=Object.keys(rates).length-1;
   $('stat').textContent=`${liveN?'Live':'Daily rates'} · ${total} currencies · updated ${new Date().toLocaleTimeString([], {timeStyle:'medium'})}`;
-  $('stat').title=`${liveN} live from Coinbase, ${total-liveN} daily (open.er-api.com / currency-api${daily.asOf?', as of '+daily.asOf:''})${guard?`; ${guard} live quote(s) held back by the accuracy check`:''}`;
+  $('stat').title=`${liveN} live from Coinbase, ${total-liveN} daily (open.er-api.com / currency-api${daily.asOf?', as of '+daily.asOf:''})${guard?`; ${guard} live ${guard===1?'quote':'quotes'} held back by the accuracy check`:''}`;
   fillSelects();table();convert();if(INTRA[range])drawIntra();
   if(!caughtUp){caughtUp=true;catchUp(lastSeen).catch(()=>checkAlerts())}else{checkAlerts();if(Date.now()-hourlyAt>30*60e3)getHourly().then(()=>{if(serverOpen()){table();convert()}})}
 }
 let caughtUp=false;
 
 /* ---------- history recorded while the app is closed ----------
-   A GitHub Action in this repository saves the live rates every 5 minutes to the "data" branch.
-   The app reads it to fill chart gaps, to know each currency's rate at midnight, and to catch alerts it missed. */
-const HIST='https://raw.githubusercontent.com/KabobSaget/buck-watch/data/';
+   A Cloudflare Worker (rates-worker/ in this repository) saves the live rates every 5 minutes at rates.pixelpeaktools.com.
+   The older GitHub Action recorder ("data" branch) is read as a backup. The app uses this history to fill chart gaps,
+   to know each currency's rate at midnight, and to catch alerts it missed. */
+const HISTS=['https://rates.pixelpeaktools.com/','https://raw.githubusercontent.com/KabobSaget/buck-watch/data/'];
 const ECB=new Set('AUD BRL CAD CHF CNY CZK DKK EUR GBP HKD HUF IDR ILS INR ISK JPY KRW MXN MYR NOK NZD PHP PLN RON SEK SGD THB TRY ZAR'.split(' '));
 let srv={},hourly=null,hourlyAt=0;
 const cleanPts=a=>(Array.isArray(a)?a:[]).filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[1]>0).map(p=>[p[0]*1000,p[1]]);
+const fromAll=path=>Promise.allSettled(HISTS.map(b=>getJSON(b+path,8000)));
+const hasMidnight=j=>{const m=new Date();m.setHours(0,0,0,0);const s=m.getTime()/1000;return j.t.some(t=>t>=s&&t-s<=90*60)};
 async function getHourly(force){
   if(!force&&hourly&&Date.now()-hourlyAt<30*60e3)return hourly;
   hourlyAt=Date.now();
-  try{const j=await getJSON(HIST+'hourly.json',8000);if(j&&j.v===1&&Array.isArray(j.t)&&j.r)hourly=j}catch(e){}
+  const ok=(await fromAll('hourly.json')).filter(r=>r.status==='fulfilled'&&r.value&&r.value.v===1&&Array.isArray(r.value.t)&&r.value.r).map(r=>r.value);
+  if(ok.length)hourly=ok.find(hasMidnight)||ok[0];   // the first source that has today's midnight reading
   return hourly;
 }
 async function getSrv(c,force){
   const h=srv[c];if(!force&&h&&Date.now()-h.at<4*60e3)return h;
   if(!isFiat(c))return null;
-  try{const j=await getJSON(HIST+'c/'+encodeURIComponent(c)+'.json',8000);srv[c]={at:Date.now(),i:cleanPts(j.i),w:cleanPts(j.w)}}
-  catch(e){srv[c]={at:Date.now(),i:(h&&h.i)||[],w:(h&&h.w)||[]}}
+  const got=(await fromAll('c/'+encodeURIComponent(c)+'.json')).filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value);
+  if(!got.length){srv[c]={at:Date.now(),i:(h&&h.i)||[],w:(h&&h.w)||[]};return srv[c]}
+  let i=[],w=[];   // combine the sources, keeping the first source's reading where both have one
+  for(const j of got){i=mergeSeries(i,cleanPts(j.i)).pts;w=mergeSeries(w,cleanPts(j.w),900e3).pts}
+  srv[c]={at:Date.now(),i,w};
   return srv[c];
 }
 const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
@@ -584,7 +594,8 @@ function convert(){
   else{$('res').textContent=`$${fmt(a/r)}`;$('inv').textContent=`${a.toLocaleString('en-US')} ${sel} · 1 ${sel} = $${fmt(1/r)}`}
   const p=pctToday(sel),t=$('today');
   if(p==null){t.textContent='';return}
-  t.innerHTML=`Dollar today vs ${esc(sel)}: <span class="${p>=0?'up':'dn'}">${p>=0?'▲ stronger':'▼ weaker'} ${Math.abs(p).toFixed(3)}%</span>`;
+  const when=openIsMidnight()?'today':`since ${openLabel()}`;
+  t.innerHTML=Math.abs(p)<0.0005?`Dollar ${esc(when)} vs ${esc(sel)}: unchanged`:`Dollar ${esc(when)} vs ${esc(sel)}: <span class="${p>0?'up':'dn'}">${p>0?'▲ stronger':'▼ weaker'} ${Math.abs(p).toFixed(3)}%</span>`;
 }
 
 function table(){
@@ -593,9 +604,10 @@ function table(){
   codes=codes.filter(c=>(!onlyFav||favs.has(c))&&(!q||c.toLowerCase().includes(q)||names(c).toLowerCase().includes(q)));
   codes.sort((a,b)=>(favs.has(b)-favs.has(a))||a.localeCompare(b));
   {const all=Object.keys(rates).length-1,lv=Object.values(srcOf).filter(x=>x&&x.includes('live')).length;$('count').textContent=`${codes.length} shown · ${lv} live, ${all-lv} daily`}
+  $('thToday').textContent=openIsMidnight()?'USD today':`USD since ${openLabel()}`;
   $('tb').innerHTML=codes.map(c=>{
     const r=rates[c],p=pctToday(c);let ch='—',cls='';
-    if(p!=null){if(Math.abs(p)>=0.0005){ch=(p>0?'▲ ':'▼ ')+Math.abs(p).toFixed(3)+'%';cls=p>0?'up':'dn'}else ch='0.000%'}
+    if(p!=null){if(Math.abs(p)>=0.0005){ch=(p>0?'▲ ':'▼ ')+Math.abs(p).toFixed(3)+'%';cls=p>0?'up':'dn'}else ch='unchanged'}
     return `<tr data-c="${esc(c)}"${c===sel?' class="sel"':''}><td><button class="star${favs.has(c)?' on':''}" data-f="${esc(c)}" aria-label="Star ${esc(c)}">★</button></td><td class="code">${esc(c)}<span class="tag${(srcOf[c]||'').includes('live')?' live':''}" title="${esc(srcOf[c]||'')}">${(srcOf[c]||'').includes('live')?'Live':'Daily'}</span></td><td class="hide-s">${esc(names(c))}</td><td class="r">${fmt(r)}</td><td class="r">$${fmt(1/r)}</td><td class="r ${cls}">${ch}</td></tr>`}).join('')||`<tr><td colspan="6" class="sub">No currencies match.</td></tr>`;
 }
 
@@ -630,7 +642,7 @@ function plot(pts,o){
   for(const t of niceTicks(t0,t1,xN)){const x=X(t);const a=t===t0?'start':t===t1?'end':'middle';g+=`<line x1="${x}" x2="${x}" y1="${H-pb}" y2="${H-pb+5}" stroke="currentColor" opacity=".4"/>`+txt(x,H-pb+19,o.tick(t),a,'opacity=".65"')}
   g+=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="currentColor" opacity=".35"/>`;
   g+=txt(pl+(W-pl-pr)/2,H-6,o.xTitle,'middle','font-weight="600" opacity=".8"');
-  if(range==='live'&&open.rates[sel]){const oy=open.rates[sel];if(oy>=lo&&oy<=hi)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(oy)}" y2="${Y(oy)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".45"/>`+txt(W-pr,Y(oy)-6,"Today's open",'end','opacity=".7"')}
+  if(range==='live'&&open.rates[sel]){const oy=open.rates[sel];if(oy>=lo&&oy<=hi)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(oy)}" y2="${Y(oy)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".45"/>`+txt(W-pr,Y(oy)-6,openIsMidnight()?"Today's open":`Rate at ${openLabel()}`,'end','opacity=".7"')}
   const L=pts[pts.length-1];
   s.innerHTML=g+`<path d="${area}" fill="#7a9cff" opacity=".12"/><path d="${line}" fill="none" stroke="#7a9cff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(L[0])}" cy="${Y(L[1])}" r="4.5" fill="#7a9cff"/><g id="hov"></g>`;
   cur={pts,X,Y,W,H,pl,pr,pt,pb,o,i:null};hideTip();$('cmsg').hidden=true;
@@ -666,7 +678,8 @@ function nearest(clientX){
 }
 function change(lbl,pts,dp){
   const f=pts[0][1],l=pts[pts.length-1][1],pct=(l-f)/f*100;
-  return `${lbl}: <span class="${pct>=0?'up':'dn'}">dollar ${pct>=0?'stronger':'weaker'} by ${Math.abs(pct).toFixed(dp)}%</span>`;
+  if(Math.abs(pct)<0.5*10**-dp)return `${lbl}: dollar unchanged`;
+  return `${lbl}: <span class="${pct>0?'up':'dn'}">dollar ${pct>0?'stronger':'weaker'} by ${Math.abs(pct).toFixed(dp)}%</span>`;
 }
 function drawIntra(){
   const R=INTRA[range],c=sel;$('ctitle').textContent=`${c} per US dollar, ${R.title}`;
@@ -679,7 +692,7 @@ function drawIntra(){
   const span=pts[pts.length-1][0]-pts[0][0],want=Date.now()-since;
   let note=added?' · includes readings recorded while Buck Watch was closed':'';
   if(span<want*0.85)note+=` · history starts ${tLbl(pts[0][0])}`;
-  $('cchg').innerHTML=(range==='live'&&pctToday(c)!=null?change(R.lbl,[[0,open.rates[c]],[0,rates[c]]],3):change(R.lbl,pts,3))+esc(note);
+  $('cchg').innerHTML=(range==='live'&&pctToday(c)!=null?change(openIsMidnight()?R.lbl:`Since ${openLabel()}`,[[0,open.rates[c]],[0,rates[c]]],3):change(R.lbl,pts,3))+esc(note);
   plot(pts,{tick:span>3*3600e3?hLbl:tLbl,tip:(t,last)=>last?`Latest · ${dtLbl(t)}`:dtLbl(t),xTitle:range==='24h'?'Time, last 24 hours (your local time)':'Time (your local time)',gap:25*60e3});
 }
 async function drawDaily(){
