@@ -21,9 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Get the saved history
         run: |
@@ -46,8 +46,14 @@ jobs:
             throw new Error('Could not reach '+u);
           }
           const j=await get('https://api.coinbase.com/v2/exchange-rates?currency=USD');
-          const snap={};
-          for(const [c,v] of Object.entries((j.data&&j.data.rates)||{})){const n=Number(v);if(ACTIVE.has(c)&&Number.isFinite(n)&&n>0)snap[c]=+n.toPrecision(7)}
+          // Daily reference rates, used to skip a live quote that is clearly wrong (same 6% check the app uses)
+          let ref={};try{const d=await get('https://open.er-api.com/v6/latest/USD');if(d.result==='success')ref=d.rates||{}}catch(e){}
+          const snap={};let held=0;
+          for(const [c,v] of Object.entries((j.data&&j.data.rates)||{})){
+            const n=Number(v);if(!ACTIVE.has(c)||!Number.isFinite(n)||n<=0)continue;
+            const d=Number(ref[c]);if(d>0&&Math.abs(n/d-1)>0.06){held++;continue}
+            snap[c]=+n.toPrecision(7);
+          }
           if(Object.keys(snap).length<30)throw new Error('Too few rates: '+Object.keys(snap).length);
           const read=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){return null}};
           fs.mkdirSync(OUT+'/c',{recursive:true});
@@ -72,7 +78,7 @@ jobs:
           }
           H.updated=now;fs.writeFileSync(OUT+'/hourly.json',JSON.stringify(H));
           fs.writeFileSync(OUT+'/status.json',JSON.stringify({v:1,updated:now,currencies:Object.keys(snap).length}));
-          console.log('Recorded '+Object.keys(snap).length+' currencies at '+new Date(now*1000).toISOString());
+          console.log('Recorded '+Object.keys(snap).length+' currencies at '+new Date(now*1000).toISOString()+(held?', held back '+held+' doubtful quote'+(held===1?'':'s'):''));
           EOF
           node record.mjs
 
