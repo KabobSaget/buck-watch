@@ -1,0 +1,19 @@
+# Dependabot keeps the GitHub Actions used by this repository up to date.
+# Buck Watch has no package dependencies (no npm packages and no build step),
+# so the only things to watch are the actions in .github/workflows.
+# Docs: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"            # checks the workflow files in .github/workflows
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Los_Angeles"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:         # one pull request for all action updates
+        patterns:
+          - "*"
