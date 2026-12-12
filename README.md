@@ -1,48 +1,86 @@
-# Buck Watch rate recorder (Cloudflare Worker)
+Buck Watch
 
-This Worker saves the US dollar exchange rates every 5 minutes, around the clock, so Buck Watch can fill its charts for the time the app was closed. It runs on Cloudflare's free plan and serves the history at `https://rates.pixelpeaktools.com`.
+Know the moment the dollar blinks.
 
-| Address | What it returns |
-|---|---|
-| `/status.json` | When it last saved rates, and how many currencies |
-| `/hourly.json` | One reading per hour for every currency, last 50 hours (used for each day's opening rate) |
-| `/c/EUR.json` | One currency: 5-minute readings for 26 hours (`i`) and 30-minute readings for 8 days (`w`) |
+Show Image
 
-Every reading comes from Coinbase's public exchange-rate feed. A quote more than 6% away from ExchangeRate-API's daily rate is skipped as a likely glitch.
+Buck Watch is a free, live forex tracker for the US dollar. It shows what $1 is worth in more than 150 world currencies, updates every minute, and alerts you when the dollar starts to weaken. It runs in your web browser with nothing to install and no account to create.
 
-## Setup (about 10 minutes, all in the Cloudflare dashboard)
+Open it here: buckwatch.pixelpeaktools.com
 
-Sign in at [dash.cloudflare.com](https://dash.cloudflare.com) with the account that manages pixelpeaktools.com. Button names can differ slightly as Cloudflare updates its dashboard.
+Buck Watch overview: live converter and today's EUR chart over a night-time world map
 
-**1. Create the database**
-1. In the left menu, open **Storage & databases → D1 SQL database**.
-2. Click **Create Database**, name it `buck-watch-rates`, and click **Create**.
+Why Buck Watch is useful
 
-**2. Create the Worker**
-1. In the left menu, open **Workers & Pages** and click **Create application**.
-2. Choose **Start with Hello World!**, name it `buck-watch-rates`, and click **Deploy**.
-3. On the next page, click **Edit code**. Select all of the sample code, delete it, paste in everything from `worker.js` in this folder, and click **Deploy**.
+Exchange rates move all day, and most people find out only when they pay for something. Buck Watch puts the dollar's position in one place so you can act on time:
 
-**3. Connect the database**
-1. Go back to the Worker's page (**Workers & Pages → buck-watch-rates**) and open the **Bindings** tab.
-2. Click **Add binding**, choose **D1 database**, and click **Add binding**.
-3. Under **Variable name**, type `DB` (capital letters). Choose `buck-watch-rates` from the list, then click **Add binding**.
+Travelers can see what their dollars buy abroad today and whether now is a good time to exchange.
+Online shoppers and freelancers paying or getting paid in other currencies can check the real-world value before they buy, send an invoice or transfer money.
+Families sending money overseas can watch for a stronger dollar before sending.
+Small businesses that buy from overseas suppliers can follow the currencies they deal in and get alerted when costs rise.
+Anyone curious about the economy can see how the dollar is moving against the rest of the world, minute by minute.
+What it does
+Feature	What you get
+Live exchange rates	150+ currencies in use today, compared with $1. Most update every minute and are marked Live; the rest update daily and are marked Daily.
+Instant converter	Convert any amount from dollars to another currency, or back to dollars, at the latest rate.
+Trend charts	Today, 1-hour, 24-hour, 1-week and 1-month views. Hover over the line, or tap it on a phone, to read the exact rate at any point.
+Fills in while you're away	A recorder saves the rates while Buck Watch is closed, so the charts fill in when you reopen it, and any alerts that triggered while it was closed are listed for you.
+Dollar-weakness alerts	Get alerted when the dollar drops by a set percentage today, falls below a rate you choose, or weakens against your starred currencies as a group. Alerts appear as an on-page banner, a sound and an optional desktop notification.
+Favorites and search	Star the currencies you care about to keep them on top, and search by code or name (for example "yen" or "peso").
+Daily change at a glance	Every currency shows whether the dollar is stronger (green) or weaker (red) than at the start of the day.
 
-**4. Run it every 5 minutes**
-1. On the Worker's page, open **Settings → Triggers → Cron Triggers** and click **Add**.
-2. Enter the schedule `*/5 * * * *` (every 5 minutes) and save.
+Dollar-weakness alerts with one alert triggered and the alert history
 
-**5. Give it its web address**
-1. On the Worker's page, open **Settings → Domains & Routes**, click **Add**, and choose **Custom Domain**.
-2. Type `rates.pixelpeaktools.com` and click **Add Custom Domain**. Cloudflare creates the DNS record and security certificate automatically.
+Works on your phone
 
-**6. Check it**
-Wait about 15 minutes, then open [rates.pixelpeaktools.com/status.json](https://rates.pixelpeaktools.com/status.json). You should see an `updated` number and about 147 currencies. If it says "No readings yet", wait another 5 minutes and refresh.
+The whole tool adjusts to small screens, so you can check rates and charts on the go.
 
-## Updating the code
+Buck Watch on a phone showing the one-month EUR chart with a tapped point
 
-Open the Worker in the dashboard, click **Edit code**, paste in the new `worker.js`, and click **Deploy**. The saved readings are kept. The tables are created automatically, so there is no database setup to repeat.
+How to use it
+Open Buck Watch. Rates load in a few seconds, and the dot at the top turns green when live data is flowing.
+Pick a currency in the Converter and type an amount.
+Use the Today / 1H / 24H / 1W / 1M buttons to see how the rate has moved.
+Click ★ next to the currencies you follow most.
+Add an alert under Dollar-weakness alerts, and click Enable desktop notifications to get pop-up alerts.
+Keep the tab open, even in the background, so Buck Watch can keep checking.
+Where the rates come from
 
-## Free-plan limits
+Buck Watch combines three free public data feeds and uses the best available rate for each currency:
 
-Cloudflare's free plan allows 100,000 Worker requests per day, 5 million D1 rows read per day and 100,000 rows written per day. This recorder writes fewer than 2,000 rows a day, and each chart request reads at most a few hundred rows. Responses are cached for one to two minutes to keep requests low.
+Coinbase exchange-rate feed: live mid-market rates, checked every minute.
+ExchangeRate-API (open access): daily rates for any other currency.
+currency-api (open source): extra coverage, a backup, and daily history for the week and month charts.
+
+A live quote that differs by more than 6% from the daily rates is treated as a likely glitch and replaced with the daily rate. The week and month charts use European Central Bank daily reference rates where available. Buck Watch only lists currencies in circulation today, so retired currencies such as the German mark or the Bulgarian lev don't appear.
+
+Good to know
+Reference rates only. These are mid-market rates for information. Banks, card companies and exchange counters add their own fees and margins, and this is not financial advice.
+Pop-up alerts need the app open. Banners, sounds and desktop notifications appear while Buck Watch is open, including in a background tab. Alerts that trigger while it's closed are listed in Alert history when you come back.
+Weekends are quiet. Currency markets close from Friday afternoon to Sunday afternoon (US time), so rates barely move then.
+Your data stays with you. Your favorites, alerts and chart history are saved only in your own browser. There are no accounts, ads or analytics.
+How the history recorder works
+
+A small Cloudflare Worker saves the latest rates every 5 minutes, around the clock, at rates.pixelpeaktools.com. It keeps 50 hours of 5-minute readings and 8 days of 30-minute readings in a Cloudflare D1 database, skips any live quote that's more than 6% away from the daily rate, and serves the history to the app. It runs on Cloudflare's free plan. Setup steps are in rates-worker/README.md.
+
+An older GitHub Action (.github/workflows/record-rates.yml) also saves readings to the data branch, and the app reads it as a backup. GitHub runs scheduled workflows on a best-effort basis, so its readings can be hours apart.
+
+Contributing
+
+Bug reports, rate corrections, ideas and code are all welcome. Read the contributing guide to get started, then open an issue with one of the forms:
+
+Bug report: something is broken, wrong or hard to use
+Wrong or missing rate: a rate looks off, or a currency is missing or retired
+Feature request: an idea that would make Buck Watch more useful
+
+Please follow the Code of Conduct. To report a security problem privately, see the security policy.
+
+Contact
+
+Questions, feedback or a rate that looks wrong? Visit the contact page to send a message or leave a comment.
+
+License
+
+Buck Watch is open source under the Apache License 2.0. You're free to use, change and share it, including commercially, as long as you keep the copyright and license notices. See NOTICE for credits to the data services, fonts and map data the app uses, each of which has its own terms.
+
+Screenshots show sample data. Night-side world map drawn from Natural Earth land data.
