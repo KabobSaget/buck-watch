@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Buck Watch shows mid-market reference rates. Banks, card companies and exchange counters add their own fees, so their rates will always differ a little. A difference of more than about 1% from another reference source is worth reporting.
+        Buck Watch shows reference rates for information. Banks, card companies and exchange counters add their own fees, so their rates will always differ a little. A difference of more than about 1% from another reference source is worth reporting.
 
   - type: dropdown
     id: kind

@@ -78,7 +78,7 @@ body:
     attributes:
       label: Browser and version
       description: You can usually find this in your browser's About or Help menu.
-      placeholder: Chrome 131, Safari 18, Firefox 133…
+      placeholder: For example, Chrome, Safari, Edge or Firefox, with the version number
     validations:
       required: true
 
