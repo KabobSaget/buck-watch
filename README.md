@@ -56,17 +56,18 @@ The whole tool adjusts to small screens, so you can check rates and charts on th
 
 ## Where the rates come from
 
-Buck Watch combines three free public data feeds and uses the best available rate for each currency:
+Buck Watch combines four free public data feeds and uses the best available rate for each currency:
 
-- **Coinbase exchange-rate feed:** live mid-market rates, checked every minute.
-- **[ExchangeRate-API](https://www.exchangerate-api.com) (open access):** daily rates for any other currency.
-- **currency-api (open source):** extra coverage, a backup, and daily history for the week and month charts.
+- **[Coinbase exchange-rate feed](https://docs.cdp.coinbase.com/coinbase-app/track-apis/exchange-rates):** live rates, checked every minute.
+- **[ExchangeRate-API](https://www.exchangerate-api.com/docs/free) (open access):** daily rates for any other currency.
+- **[currency-api](https://github.com/fawazahmed0/exchange-api) (open source):** extra coverage, a backup, and daily history for the week and month charts.
+- **[Frankfurter API](https://frankfurter.dev/v1/):** European Central Bank reference rates for the week and month charts, where available.
 
-A live quote that differs by more than 6% from the daily rates is treated as a likely glitch and replaced with the daily rate. The week and month charts use European Central Bank daily reference rates where available. Buck Watch only lists currencies in circulation today, so retired currencies such as the German mark or the Bulgarian lev don't appear.
+A live quote that differs by more than 6% from the daily rates is treated as a likely glitch and replaced with the daily rate. Buck Watch only lists currencies in circulation today, so retired currencies such as the German mark or the Bulgarian lev don't appear.
 
 ## Good to know
 
-- **Reference rates only.** These are mid-market rates for information. Banks, card companies and exchange counters add their own fees and margins, and this is not financial advice.
+- **Reference rates only.** These rates are for information. Banks, card companies and exchange counters add their own fees and margins, and this is not financial advice.
 - **Pop-up alerts need the app open.** Banners, sounds and desktop notifications appear while Buck Watch is open, including in a background tab. Alerts that trigger while it's closed are listed in Alert history when you come back.
 - **Weekends are quiet.** Currency markets close from Friday afternoon to Sunday afternoon (US time), so rates barely move then.
 - **Your data stays with you.** Your favorites, alerts and chart history are saved only in your own browser. There are no accounts, ads or analytics.

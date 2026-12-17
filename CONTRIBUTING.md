@@ -32,6 +32,7 @@ Buck Watch has no build step, no framework and no dependencies to install. Each 
 | `.github/dependabot.yml` | Tells Dependabot to keep the GitHub Actions used by the workflows up to date |
 | `tools/update-csp.py` | Refreshes the security policy after you edit a script (see below) |
 | `screenshots/` | Images used in the README and the app install screens |
+| `CHANGELOG.md` | Update notes for every change, newest first |
 | `CNAME` | The custom domain for GitHub Pages; please don't change it |
 
 ## Running Buck Watch on your computer
@@ -54,7 +55,8 @@ The contact form only sends messages from the live site, and comments load only 
 2. **Make your change.** Keep each pull request focused on one fix or feature.
 3. **Refresh the security policy** if you edited anything inside a `<script>` tag (see below).
 4. **Test it** with the checklist below.
-5. **Open a pull request** and fill in the template.
+5. **Add a note to `CHANGELOG.md`** under today's date that says what changed, in plain words.
+6. **Open a pull request** and fill in the template.
 
 ### Important: refresh the security policy after editing a script
 
@@ -75,7 +77,7 @@ If your change makes the app talk to a new website, add that site to `connect-sr
 - **New data sources** must be free, need no API key, allow requests from browsers (CORS), and have terms that allow this use. Credit them in the README and on the page if their terms require it.
 - **Treat outside data as text, never as HTML.** Use `textContent`, or pass values through the `esc()` helper before adding them to HTML.
 - **Currency list:** Buck Watch lists only currencies in circulation today (ISO 4217's current list). If a currency is added or retired, update the `ACTIVE` list in `index.html`, `rates-worker/worker.js` and `.github/workflows/record-rates.yml`, and link to the official source in your pull request.
-- **Cached files:** if you change a file the service worker saves for offline use (the pages, manifest, icons or images), increase `VERSION` in `sw.js` (for example from `bw-v6` to `bw-v7`) so installed apps pick up the change.
+- **Cached files:** if you change a file the service worker saves for offline use (the pages, manifest, icons or images), increase `VERSION` in `sw.js` (for example from `bw-v7` to `bw-v8`) so installed apps pick up the change.
 - **Accessibility:** keep labels on every control, keyboard access, visible focus outlines, readable contrast, and tap targets at least 44 pixels tall. Respect the reduced-motion setting.
 - **Writing style:** short, plain sentences in US English, sentence-case labels, and no jargon where an everyday word works.
 
@@ -92,7 +94,7 @@ Before opening a pull request, check that:
 
 ## Commit messages and pull requests
 
-- Write commit messages in the present tense that say what the change does, such as "Fix tooltip position on narrow screens".
+- Write commit messages as a short command that says what the change does, such as "Fix tooltip position on narrow screens".
 - In the pull request, explain what changed and why, link the issue it fixes (for example `Fixes #12`), and add before-and-after screenshots for anything visual.
 - The maintainer may ask for changes. That's a normal part of the process, not a judgment of your work.
 
