@@ -26,6 +26,7 @@ Buck Watch has no build step, no framework and no dependencies to install. Each 
 | `contact.html` | The contact page: message form and comments |
 | `sw.js` | Service worker that makes the app installable and lets it open offline |
 | `manifest.webmanifest`, `icons/` | App name, colors and icons for installing on phones and computers |
+| `images/` | Logo, photos and the social-media preview image used on the site and in the README |
 | `rates-worker/worker.js` | The rate recorder: a Cloudflare Worker that saves rates every 5 minutes and serves the history at `rates.pixelpeaktools.com` |
 | `.github/workflows/record-rates.yml` | The backup recorder, which saves rates to the `data` branch when GitHub runs it |
 | `.github/dependabot.yml` | Tells Dependabot to keep the GitHub Actions used by the workflows up to date |
@@ -74,7 +75,7 @@ If your change makes the app talk to a new website, add that site to `connect-sr
 - **New data sources** must be free, need no API key, allow requests from browsers (CORS), and have terms that allow this use. Credit them in the README and on the page if their terms require it.
 - **Treat outside data as text, never as HTML.** Use `textContent`, or pass values through the `esc()` helper before adding them to HTML.
 - **Currency list:** Buck Watch lists only currencies in circulation today (ISO 4217's current list). If a currency is added or retired, update the `ACTIVE` list in `index.html`, `rates-worker/worker.js` and `.github/workflows/record-rates.yml`, and link to the official source in your pull request.
-- **Cached files:** if you change a file the service worker saves for offline use (the pages, manifest or icons), increase `VERSION` in `sw.js` (for example from `bw-v5` to `bw-v6`) so installed apps pick up the change.
+- **Cached files:** if you change a file the service worker saves for offline use (the pages, manifest, icons or images), increase `VERSION` in `sw.js` (for example from `bw-v6` to `bw-v7`) so installed apps pick up the change.
 - **Accessibility:** keep labels on every control, keyboard access, visible focus outlines, readable contrast, and tap targets at least 44 pixels tall. Respect the reduced-motion setting.
 - **Writing style:** short, plain sentences in US English, sentence-case labels, and no jargon where an everyday word works.
 

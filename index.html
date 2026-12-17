@@ -7,8 +7,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Buck Watch</title>
 <meta name="description" content="Buck Watch: a free live forex tracker for the US dollar. Live rates for 150+ currencies, a converter, trend charts and dollar-weakness alerts.">
-<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAAEnElEQVRYha2XaWxUVRTHf/e96TKttJ2FsS3QBRXQaJCIEUXSQWWJSyouwSDBAJoQRUFjQkgMmhAQRSPGBUGJGiCKRgyJBCjClBhEo5iwBDAKbWFoKaWrMIXOzDt+GPpmpjPvdUY8n949y//833nn3nueIktx3vz5BE3JdsA9wNRhwIO9x+b9mg2eli0BpcnUNMkB3EoxLVu8rAn835I1ARF2AR1pTO2CsTNbPEe2AZ7iKYcvOsMz5NKZRRLpewxAOXK3avnVawr71JFglngqMzdRbv/pxwV5WglTURSkdyMkijql2NQRqNwKSq6ZgNff4DdQq4HxmZE15XdDyatdgep9dk42PSDK5W9aYoja8x+SA4zXRAU8/oZVIJYvamEQzeNv+lJgtl2Gd1524y7SeWl1OxdDhqWfgk3t9ZXPgEpxSlsBj//0isGSA0y7u4BafwF5OfZ+ArNdNU3L09n0gQp3TdOTKHnfCqzQqZg1/ToWzixi7OhcHLpiqEsnP1ejsTlCJJo+TinudVYvPtrbuOZ4kj5xUeVvyO8R9SeKinQgE2/PZ8MyL0NdKbwBOHs+wuzX2jj8V58V/2DBFX1U8MCI3n5F0ifoFvWiVfKKUgdfrfRZJgcY5nOwZZWPokLL3h4eyos+n6hI8lRKnrOKnP/oEAqdsYKJwOufdNLWGav3uxu7Ma62l8+t89S0QkuSAgvSEnD5T98K6iarwNFV8U473hDmwy09hCOx9brvetixP2Tax43JsySg4Eb3/U239K8dcYNhe5M1t8W7a1RlDgueKMKR8DXmLGuzC08WQ6YDx0isgECVXcyun+Nv6NBhxQsufO4YgyVzS7jvTid5uZmd7Im5TAJKKLclcKCXZWs7uRJOPd7n1w7h27d9HN4yjJlTrb9/ulzxJrS6YBLko296mDSvhTWbuznRGEYGcPGW6Hy81Mu82iGDQZksE3aBOjcodeBkMMzyz7qYOLeZlguxvtixP2TuAoCFM4vsQRQtKQQkQZnir2D32lL2ritj77oyHp6UXKxFq9tZv7XHXFeUOtBs2kGE5v7nhF0gB20CcBXpVJfH3BfPKqb+4GXTrmmKG0bEt2l7dxTDZhLQBDOXWYGcnPydwGWroO/3XjKfx43J5eDmcjzFsfDda0uZcpfTtP/wUygtxlXpdeTl16UQaK0rvSRgOdO9t7mbP05cMdfeEt3cdiOuj092J4NhVm7osiOws7Wu1HybpKNYlPEGQtqLPXRZeGRxK2990UXwfCTFfr4jygdf9/DAgnO0d1vMBoJhGCRdyymt4vE3bsxkFijz6tR/Woa3RKfm2RaOnrS8AeP5FRs7A1VzEnUp11Y4T18k8PdgYC0XovSF+59TK5JGGiKS+8pAZdrN4vE3jBHUL0CxHeJwnwOHDmdaI0StJzKAfwTtns76iqMZEQAomXxqrCbaNqDSFnpwOatEm9G+r+K3dEbLyaErMPKQjkwA9lxD8h8dunGHVXIy/TFxTW58SIm8Ceq2zPLKEVFqaWegavtgnhn+GcWkZPKpsRp6LYbUoCgHhl81BRGa0dQ+g+i2rsDIQ5li/guTlYD9XifUlAAAAABJRU5ErkJggg==">
-<link rel="icon" type="image/png" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAABmJLR0QA/wD/AP+gvaeTAAAZ7klEQVR4nO2deXxU1dnHf8+dJTtJJgs7WQQRBWR3wZIhWEARrCi+btUXVHxFqRbcrZYiVmy1Wi241ypVsVitCGWpwIRVEVBWcSHJBAhkm4Tsk5m5z/sHoaVIJHPn3G1yv//xIec5v2R+c+65zznnOQSLM+OeY0+o6HUjgBvBGAigs0Y9l4FpJyR+t2Fv4l+Ba0Ma9WtaSG8BRie272s5NpvtIwDn6yzlq5BMVzXvn1qssw5DYxn6R4jv+0Y3stNWMLrrraWVQ8yBEY1f33FEbyFGRdJbgJEhG71mIDMDQA8ixyt6izAy1gjdBvHnvj6YIO3QW8dpIRrcsHfqV3rLMCLWCN0mtkl6K2gLhjxRbw1GxTJ0GxC4t94a2oJAhtWmN5ah24DAiXpraAti7qS3BqNiGdoiqrAMbRFVWIa2iCosQ1tEFZahLaIKy9AWUYVlaIuowjJ0G8iQDLtV08ja9MYydFuQXKa3hLZha7ddG1iGbgNibNZbQ1tITJv01mBULEO3QVwISwFU6q3jBxAqYmV5ud4yjIpl6Dao/ObWOgY9qLeO03B/5Te31uktwqjY9BZgZAIVH38Zk3mlA8AovbUAABHmNeyd9pzeOoyMtcG/HST2f3OyLPPvCDhLj/4Z+B5M9zd+PfUfevRvJixDt5s5Uly/rBE2YAiALgx2/uf/eBiIxkQUnnkNQNtO/JNALQCOhoi3N+0r+QKYI0cUv4NgGVoACf3euBdEkU0FmH/Z8PWtzwsT1UGxXgotogq73gLMToa7qIu/9pss5gBIcoIkO0BOgCQAEkj67/duloPHZ8UsA9wCDgXAHACRIytzTGHn8jW5Bl7QMT7WlKOdJF/qzbUH+HyWaACYB4BxLgg5AOIEd9UEoBDA12DsIuLdQZl2HlufXSS4n6jEMvRpYSktv2gYy9JPGLiEgIs0LP/VFmUANoOwkWRpQ1VBz+0AWS+Kp2AZupVO4w66HM3yBIDHM2EsgHS9Nf0YBFQAWC0DK+Qg/fPYxqxqvTUZgQ5t6BR3UYqNpElgnsKMsSA429HMiIQAfAbQkgAc79R5uhlvyV4jOqSh00d7h8qyPB2gm0CI11uPSAjwM2EpMb1a5em1BiDWW5OWdBhDp4/cnyQ7Ym4F050gnK23Ho34hogWShz35wpPZr3eYrQg6g3tch/qQRyYyUTTAaTorUcnagj8CjlsL1T+q1ep3mLUJGoN3Xns95nBFtssBt0DIFZvPYaA0QLwXySn7TfRauyoM3SncQdd9ubQoyDcqUKOODpgNELCglCAnoq27Ej0GNrNdheVTCPmeQxk6C3HFDB8IJrrQ68F8FBQbzkiiApDp+cVj5YJCwD001uLSdkjS/JdNWtz1+stJFJMbejUSw8kU0CaC9DdIGujVYQwE/4actrurV3V06e3GKWY1tDpo0smySy/DKCr3lqiCkYpS5hevS7blOcWTWfoHhcdjGt0BueDaKYZ9ZsFJixyOmLvLFvdpUFvLeFgKkOkjCoeLEl4D0BfvbV0CBj72C5fX70md5feUtqLaeadqW7vTRJho2VmDSGcSyHpc9fo4ml6S2kvxh+h3WxPQ/E8g5YU6Dgwv+rLbJyJJee16C3lxzC0oZMv8aZKdv6QALfeWiwAMNbKxFfXeHJq9JbSFoY1dPKo4hybhOVWbtlgMPbJxBNqPDmGvKLZkIZOzy8eIoewAoRMvbVYnJajMviyGk+O4S7/NJyh0/JKhjPklSC49NaiBCJg1JD274Xa9FUzguYsjlsDxuW+guwtegs5GUMZunUJeykAw94ReCYkAirWZrX753MnHsSxetMeDayTwJMqPTkevYWcwDBpO1d+8cVmN3MHJElmWp4yuihPbyEnMISh0/ILR0DGSsvMJoQQL8m0NC2vZLjeUmAEQ6eOKRzIsrQSQJLeWiwUQujEJK9IdZf011uKroZO/2lJNwrZlgFI1VOHhRDSCPJKl/tQDz1F6Gbo9JH7k+SAvBzgnnppsBBOd+bgxxnuct2mjjoZmiXZHrsYwCB9+rdQCyIMkdHwLsC6eEuXTlPd3rkgXK5H3xbqw6CJLnfJY3r0rbmhU/O8E4nxsNb9WmgM8+Opo4snaN2tpoZOvtSbS8SLrONSHQCCRIxFKfmF7V9lEoB2xnKz3RbgRQCSNetTQ2IchLN6OJA/IrzKCRmpUX1vU6okS+9gCmv2S2q29O1yF80B6Nda9acmEgED+jgx8vxYDOrrxOC+TmR3c0BSODzUNco4cDCIXd+1YOteP7bu8ePAoYBo2bpBwGNVnux5GvWlPmn5hSNYljaZ+cYAuw3IHx6Hq/ITkD88Fukp6g46RaVBrNzUiGUbGvHZbr+qfWlAQCK6qHJd1na1O1Lf0G62p8G7lYHBqvelAt0ybJg+uROuH5+guonb4ltvAG8vr8ei5fWobzTpRibGLl995TBsH6bqo0d1Q7vyih8DYa7a/YimZ2c7Hp6Wgsn58XDYjbEp0Vcr46UltXjl77VoaDJflVwGP1ztyZmvZh+qflLpowv7Mks7GYhRsx+RxMUQZv88GXde0wmxMcYw8qmUVoTw8Is+LNvQqLeUcGkKSdKAY2t7HVCrA1WzHLIs/cFMZh7aLwae17rilzcmG9bMaJ0GvTU3A68/no6keFNlQOMkmZ9VswPVPrU0t/dSBv9LrfiimT45CU/McMFusixa4aEAbvpVBb7xmigrIsnjfGtzV6sRWh1Du9nuYu9OEM5VJb5AbBIw/xcuTLvSvLtXq+tkXPdQObbtM0s2hHf7MrIHYwkJP3ymyvPKBe8tZjCzRMALD6SZ2swAkJok4aNnO2PIOWaZ3dGAtPKSG9SILN7QQ7c5ADwqPK4K/O5eF64bFx2HZOJjCe89lYHcHuZI9TPxXEzZK/zWMeGGTu2UfjuAHNFxRXPrz5IwdZK5R+ZTSU+xYdETmYgz8AvtSWS7KhJuFh1UrKHdbCcZhi/ZNbCPE0/eFZ2HZM7JdmDunab53R4Rvc9DqKFTyXstCL1ExhSN3QY8f1+aYRZL1GDqpCRcNNAU8+kcV2XJ1SIDCjU0yXSPyHhqMPXKJJx/tlkvjG0fRMC8GS5IZvjOMt8vMpwwQ6fkF44C8QhR8dQgxkm45/qo3L36Awb1dWLsRaa4BGxYqtt7iahgwgxtC0l3iIqlFjeMT0TXdJOtnETAzOtM8uUlni4qlBBDJ405lMaEySJiqcmNl6mXoiurCmH+mzUYOTW8+yyf/ksNio+oc6PahQNicG6uQ5XYIiHGNcmXeIW8yQoxtCMYuNnot7WeneXA4HPEz539LYwnXq/B4OsP4/dvH8O3YS5Bv/L3Olx4cykeW1ityg66yfkJwmOqQJzdzkIWWsRMOYiE5xNFkz9c/HyyojqEy2YexfPvHIM/oNyMgSBj4ZJajL/7CLyCR+tJefFC46kFg28RESdiQ6ePOXC2GeprhFPitj00NjOuub8cO78Vd0PDvsIArppdhrIqcVsczurhMMl7Aw3PcB/sHWmUiA0tB23/E2kMLRCdqvvtn2uw54D460a8R4K4/YlKyAIPplx8vqFng/8miOA1kcaIfMpBPCXiGCqTGC+hs0vcKFVTJ+PP/6gTFu9UNu1sxvur64XF69/bJHl3poi9FJGhXaO+7wnQgEhFqE1WFztI4CLDum1NEc2Z28Mf36sFC+qiT09zbFgiwuC0/IPdI4kRkaFZspminFdSgtglM2+pOmm2k/muJCBsfp7bw/ipu1aIOTQukgARTjlofGTttSEhTuweLFmj86mebU1C4qQlm+qYVkSeUv6bTmEbMfIj6VwrRL5gAUDvntqMePuLxRyrSk6UhE65VIVxaSSVSxVPrlLKvAMhoZPS9lrS5Bfr6NHDY5GSJKGmTt0aGZ9+3oTJ95UJiUUATFL4IDV11KHzqtdjt5LGig1tkzDSJH8gVNaINV5SvITHp6di1rNVQuOeSnWdjILtzar2YUik4EhAmaEVD+1MuFhpW605eDQofNpxyxWJeGhqinke5SZCAo1U3lYpzMMUt9UYf4BRVCr+mP/9Nyfj3d9molcXc6TFzAIDim/UUmTozmOPJoDpLKWd6oFaBQ/HXhiHz97uhudmp+GcbNOkx4xO724TSxVtQlFk6GCgqb/Zipav+0K9uWiMg3DzFYnY9GY3rHmlq2r9dCBsLXVBRWUwFJmS2firg6eycnOjJgUOB/YxyTKzwZFJHqiknSJDE3MfJe30pMnPWPKpuP0RorCZ6jmnHQxStPNO0dsMS5RjlqTmyfxpcS1uujzJUPXr9izpgX2FAWzb58eW3c3YssuPcp/wClmmg5gV1XZRlHRyuYu2AmSIu53D5amZLkyfbOwCMwcOBbBllx+bdzZjw5fNKK3okAb/zOfJvijcRooMneYuLmcgQ0lbvUmKl7D5L93QLcNAw/SPwAx89U0Llm1sxD/WNqh2/tCAlPk82V3CbRS+od1sd8HbouWFQ6K5oH8MPn6us+mKzTADm75qxqLl9fi4oBGBoAnnfe2FIfsKshwAhbUkFvYn2nns95mBFruYDQY6cvMVifjDrDTTrvQdLg/i5Q/q8ObSOjT5o9PYAZs9vW5Nj7D2F4T9jh1stqeF28aIvL2sHo+/VC1sE73WdM+044kZqfjir91xw2WJ5qiSFCYx8IfttbANLdvIFW4bo7JwSS3ufroKLSZ+dHdNt+HFB9Lwzxe7aLatVSvkoE19Q5MMc5yLbyeLV9Vj8uwyHC4398vW8POO3w9z7U9NUYejXZANYdeeCNvQLHHULYVt2eVH3m1H8MGaBr2lRERcDOGlR9Lx+PRU074bnIwcCv/CqbANLcmIOkOjde/xHfMqceWsMuwtFF+eQEvuub4TnrrbZXpTSwoGTwUjNEXXRO0UNn7ZDPdtRzB1ToUqdTe04vbJSZh1k0mKNbYBQ1J/hAY46petZAaWFjQi77YjmHhPGT5a1wB/i/leHB/63xSMGWGKkrqnhWQOexN72Hs5WKYWIvN9uErZvKsZm3c1IylewoSfxGNSXjxGDYk1xT0mkgQ8N9uFi6ceMeUd4bKEsB+RYRuabCE/5I63RayuUcbiVfVYvKoeMU7CyPNj8ZMhsbigfwwG9XUixmFMg3fPtGPWTcmY+2q13lLCRmIK+1RG2J9CyuiiPInJE267aCbGQRjQx4nB5zgx5JwYw6XO6htlDLruMKpVPqUuGmZpVHVBrw3htAk/Dy2x+b7qKuMPMLbt8+O1D+tw11OVesv5AYnxEm5Qsdi7WpDEvnDbhG1om2Q33idmcUZMUvj8v7BLobC9FrahK+1+dYtRdDB+/XI1Pt/jV31PyaC+TnRJM8eW2ROUu5rCng2E/3a3oo8fgHq1ZDsYi5bX4/KZR5F32xEs+bRBeP2Qk7lggCnuLjzBMSw5L+wsh9J0RYnCdhZtsLewBf/3ZCXG3XUU+wrF1xABgEF9TWRohldJM6WGLlbYzuIM7Njvx/i7j2D1Z2Iqj55MdlfzFMRhsCKPKTskCxQZM+v6Q64ek4DEuMjVcuseai1oaGJMm1OBVQu74LxccVtnumeaZw5NhCIl7RQZmsAHzHIC64FbkoXtE15a0Kh6xdETNPkZjy2sxofPdBYWU3SdbDUhkgqVtFNWlwPSHiXt9KCxWVz6QOuDtet3NAu9EcsMy/UnIJm1qz7qD7XsVNJOD0Qaemg/bV+qmMUVPUfrfYhmoVkOKBo0FRm6fkOfCgCmOChbWiHuJIp7mPY710QeDxP55VYVRmmrx8ImkknVjgjaakbJUXGGvuziOGSkajvt6J4hLjNRW2+SvRyEL5U2VWxoAjYrbaslxQJvrIpxEmZcq90tHJkum9ASvV6BX241IeZNStsqNzRDcadasuNrsadOZkzppNlcevrkJEgCExNFh81haBm2jUrbKv5z2WJitwIw/F9of3GL0M3tdhvw6mPpqmc8BvR24s5rxD4N9pnjrGQgrpN9u9LGig1dtrpLAxhblbbXipAMbN4ltnp/dlc7lj7fBTnd1Vl5OzvLgXeezECswDSbLAOf71HnFgORELC59JNujUrbR/RAI8KKSNprxSfrFf992iSnmx0Fr3XDLVeIq1pEBFw3LhGrFnRB90yxX5Y9B1o0WxSKBBkUkaciMzSklZG014qVm9QpbJgQR/jD7DRserMbrhuXqHjhwmknXDU6AasXdsGCh9LQKUH8it7HBeK/1GrAFIrIUxGOLSy53N7DAMIue6o1Lz2SrvrRqGY/w7O9GeMvbn++euXmJowcFIOkePWWpZmBITccFprCVInDPk9WT0D5KexI7/qWifBRZDG04aUltar3ERtDYZkZAMZfHKeqmQHgnxsbzWBmAPxBJGZG5IYGQuD3I42hBbu+a8GqLeK3ZJqB5949preE9iHR3yIOEWmAmnXZG8AojTSOFjz6Jx/8AZMs/wrio3UN+HK/GdJ1dNC3NmtLpFEEPOtIhgRTjNJFpUG88J76Uw+jUNco41cLzHFIn1h+L9LpBsQYGiDmV1v3wBue379Vg41fdowL4R/8ow9HBW4/VRXCmyLCCDF0lSdnP0yytyMkAzPmV5nng1bI6x/V4f3V5igPTEBBq4ciRtjrNRG9KiqW2hwuD+Lq+8pMV0movSzf0IhHF4Rdo0U3ZNDromIJM3RVbMv7AI6Iiqc2+4sDmPJAGSpromukXrm5CbfNrUTQLL8Wo7Q6oz7i7MYJxCVAV/TxE7BQWDwN+HJ/C8bOOIrvStQpG6A1by2rxy2Pl5vqzhgmekFJ/Y22EJrRD8TYFgIwx8StFe+RIMbOOIq/mWS+eTqO1R+/fWDWs1XmGZmPU8eQXxEZUKiha1f19AH0msiYWlDbIOPOpypx628qcKTSXI5YubkJI6eWmvN+GMLLNZ6cGrEhBZP4k+8ynDZHIQDzlbsEEB9L+MX1ybjr2k6IjzXuKemd37bg1y9XY4N5U5D1DmfwrLLVvctFBlXlE0vLK3qaiR5QI7ZWJMVLuOGyBNx1bSfhWzkj4fM9frzw3jGs2tJk2ktDcXzR4slqT/avRMdVxdBJYw6lOULB7wGkqBFfSxx2Qt7QWEzOT8Dll6i/keh07C1swYdrG/HR2gZ4o+Py+upQkM46tjFL+DKmas9U1+jiWWA8q1Z8PXDYCUP7OTFqSCwuGRSL/r2dSE4Ua3BZBgoPB7BjfwvW72hGwfYmlFaYa15/JojpF1UFWS+qEluNoACAodscrqT03QD6qtaHAejVxY5+OQ5kdbWjR2c7emTacaW7/ZftfrCmAQcOBuA9EkTh4SD2FbagocnEc4kz87WvrvJ8bB+mSq5U1bee1NHFE4ixTM0+jIZEQMXarHb/fO7EgzhmlnoZIiAe71uXs0qt8KpOCKvXZS8H8Hc1+7AwFYvVNDPUNjQA2MB3AzDHHkYL9WD47Db5XrW7Ud3QFZ6cowBMncKziBwinl2+Jlf1eoia5KB8nqw3CPyJFn1ZGJIVVZ7st7ToSKOkKrE/FLwVwFFt+rMwDIxyu02eKuI0SnvQbJWgfkOfCmZMM8vJFgshMGzyz7WYapxA02Wv6oLsFQR6Wss+LXSEMM+3Nne1ll1qvo5b5en1KABTVFyyiIhPfelZv9G6Ux1ukSE5AOfPAWX30FmYgqJgjO1/sIQ0X7PXZRtZnadbpWu0dwKYN0bDBqaTYQAfe9pfR85M9560C0Yt2+Wf1a7K1uVQo64bftPzikfLwEoQxF3GZ6EnATBN8BVk/UsvAbpeXFdZkL0OhBlW5iMqYALfrqeZobehAcDnyX4DoF/qrcMiYh6o8uRosnjyY+huaBxfSfwjQHP01mGhDAIe83myn9FbB/SeQ59Kal7xk0R4RG8dFu1HraNUSjGUoQEg1e19kMDz9dZh0R5ojs+jfa75xzCcoQHA5fbeA/BzRtVnASZgZpUne4HeQk7FsIZxub3XAPw2AO3vI7ZoEwL8MvPU6oKc9/TWcjoMa2gAcLmLLiTQUgYy9NZicXyTPkP6WXVBrw16S2kLQ2Q52sLnyflMkkMjwdintxYL7AnZpBFGNjOMbmgAqFh/1nc2ir8AzMIqVFqEzWKHM/bCY2t7HdBbyJkw9JTjv2Fyub2zAfwWgLgb3S3ahtEC4gd9npzn9ZbSXkxk6OOku0uGySy/A8LZemuJcvZLEm6sXJu9Q28h4WD4KcepVHp6bXPExA4B8Lq1B0QVGKBXYpOcQ81mZphxhD6ZlPzCUVJIes0arQXBKCSiO6o8WZ/qLUUpphuhT6Zmbe762E7OwQCeBRAVVQx1IkCg+fEttv5mNjPMPkKfTProwr4yS88CmKC3FpPxKYju9a3L2qu3EBFEjaFPkOr2XkHg3wHop7cWg7OXGfdXF2Sv0FuISKLO0MdhyZVXcjXA86z59Q8oAtF8X3qvN/Q486c2UWroVtxsT0PxTQy6D8B5esvRF95NJD1Txb3ehYei9n0jug39b5hS87zjCbgPhHy91WjMGoCf8XmyV2lVvUhPOoih/0P6mANnc0iaxkxTQcjUW49KVIN5CbP9T9Xre+7WW4yWdDhD/5spe52uyoSJYFzXmhkx9zZVRiPAywi0uCqzYbnIyyzNRMc19ElkuMsTg9wwkUi6Esw/BcGlt6Z2wfCBsJrBHzudcZ+Ure5iwssKxWIZ+lSmsM1V5b0AjPGQKQ/Eww0zejMaifAFMxcAtNKXmbU1GjMVkWAZ+kwM3eZwJaUNBXAhiAaCMbA1YxKrcs9NAPaCsQtEu4jkz6pqq3aoddlOtGAZWglT2JZRcSgnxHIOgGwGZwPcQyJyMZAGRhoRUvl4qTU7gKTWlnUAggQEmVENQhUBVQyqYubDBComQpEEqbgio0eRNfqGz/8DvuZCj7WWQSUAAAAASUVORK5CYII=">
+<link rel="canonical" href="https://buckwatch.pixelpeaktools.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Buck Watch">
+<meta property="og:title" content="Buck Watch">
+<meta property="og:description" content="Buck Watch: a free live forex tracker for the US dollar. Live rates for 150+ currencies, a converter, trend charts and dollar-weakness alerts.">
+<meta property="og:url" content="https://buckwatch.pixelpeaktools.com/">
+<meta property="og:image" content="https://buckwatch.pixelpeaktools.com/images/social-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Buck Watch logo over US dollar, euro and yen banknotes">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="theme-color" content="#03050d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -57,7 +68,7 @@ header.wrap{padding-top:28px;padding-bottom:8px}
 .intro{margin:26px 0 18px;padding:26px 28px;background:rgba(3,5,13,.5);border:1px solid rgba(150,175,255,.1);border-radius:var(--r);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:end}
 .intro h2{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.05;font-weight:600;text-wrap:balance}
 .intro p{margin:0;color:var(--mute);font-size:17px;max-width:60ch}
-.services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
 .svc{padding:18px}
 .svc svg{width:28px;height:28px;color:var(--amber);display:block;margin-bottom:10px}
 .svc h3{margin:0 0 4px;font-size:16px;font-weight:600}
@@ -155,6 +166,25 @@ footer.wrap{padding-top:0;padding-bottom:40px}
 @media(max-width:600px){.panel{padding:16px}.intro{padding:20px 18px}.row2{grid-template-columns:minmax(0,1fr)}.services{grid-template-columns:minmax(0,1fr)}.svc{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px}.svc svg{margin:2px 0 0;grid-row:span 2}
   .aform{grid-template-columns:minmax(0,1fr)}.aform .actions button{width:100%}.hide-s{display:none}table{font-size:14px}th,td{padding-left:6px;padding-right:6px}
   .tools select{flex:1 1 100%}.brand svg{width:44px;height:44px}.status{white-space:normal}}
+
+/* brand + photos (Dec 2026) */
+:root{--brand:#36a778}
+.intro{grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:center}
+.introTxt p{margin-top:14px}
+.introPic{display:block;margin:0}
+.introPic img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.svc svg{color:var(--brand)}
+@media(max-width:960px){.intro{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:600px){.introPic img{aspect-ratio:4/3}}
+.who{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px;align-items:center;margin-bottom:18px}
+.who img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.who h2{margin:0 0 10px;font-size:20px;font-weight:600;line-height:1.2}
+.who ul{margin:0;padding:0;list-style:none}
+.who li{position:relative;padding:7px 0 7px 22px;border-bottom:1px solid var(--line);font-size:15px;color:var(--mute)}
+.who li:last-child{border-bottom:0}
+.who li b{color:var(--ink);font-weight:600}
+.who li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--brand)}
+@media(max-width:960px){.who{grid-template-columns:minmax(0,1fr);gap:16px}}
 </style>
 <style>
 header.wrap{padding-top:calc(28px + env(safe-area-inset-top))}
@@ -181,7 +211,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 <header class="wrap">
   <div class="hbar">
     <div class="brand">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="2" width="10" height="6" rx="2" fill="#fff"/><rect x="30" y="6" width="4" height="6" fill="#fff"/><rect x="47" y="10" width="7" height="5" rx="1.6" fill="#fff" transform="rotate(45 50.5 12.5)"/><circle cx="32" cy="36" r="25" fill="#fff"/><circle cx="32" cy="36" r="20.5" fill="none" stroke="#1240e0" stroke-opacity=".3" stroke-width="1.4"/><g stroke="#1240e0" stroke-width="2" stroke-linecap="round" opacity=".85"><line x1="32" y1="15.5" x2="32" y2="18.5"/><line x1="52.5" y1="36" x2="49.5" y2="36"/><line x1="32" y1="56.5" x2="32" y2="53.5"/><line x1="11.5" y1="36" x2="14.5" y2="36"/></g><text x="32" y="47" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="31" fill="#1240e0">$</text></svg>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#18212a"/><rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="none" stroke="#36a778" stroke-opacity=".4"/><path d="M3 3v18h18M6 15l5-5 4 3 6-8" transform="translate(11 11) scale(1.75)" fill="none" stroke="#36a778" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div><h1>Buck Watch</h1><p>Know the moment the dollar blinks.</p></div>
     </div>
     <nav class="nav" aria-label="Site"><a href="./" aria-current="page">Live tracker</a><a href="contact.html">Contact</a></nav>
@@ -196,15 +226,20 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 
 <main class="wrap">
   <section class="intro" aria-labelledby="introH">
-    <h2 id="introH">Live forex tracking for the US dollar</h2>
-    <p>Buck Watch follows the dollar against more than 150 world currencies in use today, refreshes every minute, and flags the moment it starts to weaken. It's free, runs in your browser, and needs no account.</p>
+    <div class="introTxt">
+      <h2 id="introH">Live forex tracking for the US dollar</h2>
+      <p>Buck Watch follows the dollar against more than 150 world currencies in use today, refreshes every minute, and flags the moment it starts to weaken. It's free, runs in your browser, and needs no account.</p>
+    </div>
+    <picture class="introPic"><source media="(max-width:600px)" srcset="images/hero-mobile.webp"><img src="images/hero.webp" width="1600" height="900" alt="US dollar, euro and Japanese yen banknotes next to a calculator" decoding="async"></picture>
   </section>
 
   <section class="services" aria-label="What Buck Watch does">
-    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg><h3>Live exchange rates</h3><p>150+ currencies in use today against $1. Rates for most currencies refresh every minute.</p></div>
-    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><h3>Instant converter</h3><p>Convert any amount to or from US dollars at the latest rate.</p></div>
-    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg><h3>Trend charts</h3><p>Today, 1-hour, 24-hour, 1-week and 1-month views, with the rate at any point, even for the time the app was closed.</p></div>
-    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/></svg><h3>Weakness alerts</h3><p>Set a percentage or rate trigger and get a banner, sound and desktop notification.</p></div>
+    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><h3>Live exchange rates</h3><p>150+ currencies in use today against $1. Rates for most currencies refresh every minute.</p></div>
+    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-4-4m4 12H4l4 4"/></svg><h3>Instant converter</h3><p>Convert any amount to or from US dollars at the latest rate.</p></div>
+    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M6 15l5-5 4 3 6-8"/></svg><h3>Trend charts</h3><p>Today, 1-hour, 24-hour, 1-week and 1-month views, with the rate at any point, even for the time the app was closed.</p></div>
+    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-2-4V8a5 5 0 0 0-10 0v5zM10 21h4"/></svg><h3>Weakness alerts</h3><p>Set a percentage or rate trigger and get a banner, sound and desktop notification.</p></div>
+    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><h3>Quick search</h3><p>Find any currency by its code or name, such as EUR, yen or peso.</p></div>
+    <div class="panel svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg><h3>Starred favorites</h3><p>Star the currencies you follow to keep them at the top, or show only those.</p></div>
   </section>
 
   <section class="grid tool" aria-label="Converter and chart">
@@ -268,6 +303,20 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
         <thead><tr><th style="width:40px"><span class="hide-s">★</span></th><th>Code</th><th class="hide-s">Currency</th><th class="r">1 USD =</th><th class="r">1 unit = USD</th><th class="r" id="thToday">USD today</th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
+    </div>
+  </section>
+
+  <section class="panel who" aria-labelledby="whoH">
+    <img src="images/feature.webp" width="1200" height="675" alt="A US $100 bill and Japanese yen notes beside a desk globe" loading="lazy" decoding="async">
+    <div>
+      <h2 id="whoH">Who uses Buck Watch</h2>
+      <ul>
+        <li><b>Travelers</b> checking what their dollars buy abroad today, and when to exchange.</li>
+        <li><b>Online shoppers and freelancers</b> paying or getting paid in other currencies.</li>
+        <li><b>Families sending money overseas</b> who want to wait for a stronger dollar.</li>
+        <li><b>Small businesses</b> buying from overseas suppliers and watching their costs.</li>
+        <li><b>Anyone curious</b> about how the dollar moves against the rest of the world.</li>
+      </ul>
     </div>
   </section>
 </main>

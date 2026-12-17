@@ -1,4 +1,9 @@
-# Buck Watch
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.png">
+    <img src="images/logo-light.png" alt="Buck Watch" width="380">
+  </picture>
+</h1>
 
 **Know the moment the dollar blinks.**
 
